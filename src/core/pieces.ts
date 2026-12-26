@@ -21,10 +21,11 @@ export interface Piece {
 
 const ADDRESS = /^\s*https?:\/\//i;
 /** These have rules of their own for what may follow them. */
+const LATER_OPTION = /&\$/;
 const SPECIAL = /^\$(?:metadata|batch|entity)\b/i;
 const SYSTEM = [...SYSTEM_OPTIONS, 'inlinecount'].join('|');
 const OPTIONS = new RegExp(
-  `^\\s*(?:\\?|\\$(?!(?:it|root)\\b)[a-z]+(?![a-z/])|@\\w+=|(?:${SYSTEM})=)|&\\$`,
+  `^\\s*(?:\\?|\\$(?!(?:it|root)\\b)[a-z]+(?![a-z/])|@\\w+=|(?:${SYSTEM})=)`,
   'i',
 );
 
@@ -34,7 +35,8 @@ function kindOf(query: string): Kind {
   if (query.startsWith('/')) return 'url';
   const mark = questionMark(query);
   const and = query.indexOf('&');
-  return mark >= 0 && (and < 0 || mark < and) ? 'url' : 'filter';
+  if (mark >= 0 && (and < 0 || mark < and)) return 'url';
+  return LATER_OPTION.test(query) ? 'options' : 'filter';
 }
 
 interface Plan {
