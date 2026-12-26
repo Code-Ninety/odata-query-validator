@@ -1,6 +1,7 @@
 import { tooDeepAt } from './depth.ts';
 import type { Finding } from './finding.ts';
 import { odataGrammar } from './grammar.ts';
+import { lint } from './lint.ts';
 import { type Match, match, type Names } from './match.ts';
 import type { Metadata } from './metadata.ts';
 import { explain } from './mistakes.ts';
@@ -49,6 +50,7 @@ function judge(query: string, options: Options): Finding[] {
   const found = [...findings];
   if (pieces.length === 0) found.push(alone('unfinished', query.length, EMPTY));
   for (const piece of pieces) found.push(...explain(piece, query));
+  found.push(...lint(pieces, query));
   return found;
 }
 

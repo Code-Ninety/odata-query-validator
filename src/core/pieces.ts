@@ -1,6 +1,7 @@
 import { dropBlanks } from './blanks.ts';
 import { even } from './even.ts';
 import type { Finding } from './finding.ts';
+import { SYSTEM_OPTIONS } from './options-list.ts';
 import { optionParts, type Part, questionMark } from './parts.ts';
 import { withReading } from './reading.ts';
 
@@ -21,8 +22,7 @@ export interface Piece {
 const ADDRESS = /^\s*https?:\/\//i;
 /** These have rules of their own for what may follow them. */
 const SPECIAL = /^\$(?:metadata|batch|entity)\b/i;
-const SYSTEM =
-  'filter|select|expand|orderby|top|skip|count|search|format|id|skiptoken|deltatoken|apply|compute|index|schemaversion|inlinecount';
+const SYSTEM = [...SYSTEM_OPTIONS, 'inlinecount'].join('|');
 const OPTIONS = new RegExp(
   `^\\s*(?:\\?|\\$(?!(?:it|root)\\b)[a-z]+(?![a-z/])|@\\w+=|(?:${SYSTEM})=)|&\\$`,
   'i',

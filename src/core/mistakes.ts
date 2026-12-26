@@ -1,9 +1,53 @@
 import { better } from './blanks.ts';
+import { type Context, contextOf, type Family } from './context.ts';
 import type { Finding } from './finding.ts';
+import {
+  emptyItem,
+  extraBracket,
+  listBrackets,
+  missingBracket,
+  missingSpace,
+} from './mistake-brackets.ts';
+import { functionArguments, unknownFunction } from './mistake-functions.ts';
+import { oldSyntax } from './mistake-old.ts';
+import { symbolOperator, wordOperator } from './mistake-operators.ts';
+import { options } from './mistake-options.ts';
+import {
+  badPercent,
+  curlyQuotes,
+  doubleQuotes,
+  openQuote,
+  plusAsSpace,
+  rawInText,
+} from './mistake-quotes.ts';
 import type { Piece } from './pieces.ts';
 import { placeAfter } from './places.ts';
 import { read } from './reading.ts';
 import { listed, quoted, wordAt } from './words.ts';
+
+/** Asked even where the grammar takes the piece: it takes more than any service does. */
+const ALWAYS: readonly Family[] = [openQuote, rawInText, missingBracket];
+
+/** Asked in this order where the grammar stopped; the first that answers wins. */
+const FAMILIES: readonly Family[] = [
+  ...oldSyntax,
+  ...options,
+  doubleQuotes,
+  curlyQuotes,
+  openQuote,
+  rawInText,
+  badPercent,
+  unknownFunction,
+  functionArguments,
+  symbolOperator,
+  wordOperator,
+  plusAsSpace,
+  listBrackets,
+  emptyItem,
+  extraBracket,
+  missingSpace,
+  missingBracket,
+];
 
 /** Read by the letter, a blank that is in the way is the mistake, even where the reader got past it. */
 function blank(piece: Piece, at: number): Finding | undefined {
@@ -25,9 +69,21 @@ function plain(piece: Piece, query: string, at: number, expected: readonly strin
   return { severity: 'error', code: 'syntax', start, end, message };
 }
 
+function ask(families: readonly Family[], context: Context): Finding | undefined {
+  for (const family of families) {
+    const found = family(context);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
 /** What is wrong with a piece by the grammar, in plain words. Empty when the grammar takes it. */
 export function explain(piece: Piece, query: string): readonly Finding[] {
   const match = read(piece.rule, piece.text);
-  if (match.outcome !== 'invalid') return [];
-  return [blank(piece, match.at) ?? plain(piece, query, match.at, match.expected)];
+  if (match.outcome !== 'invalid') {
+    const beyond = ask(ALWAYS, contextOf(piece, query));
+    return beyond === undefined ? [] : [beyond];
+  }
+  const found = ask(FAMILIES, contextOf(piece, query));
+  return [found ?? blank(piece, match.at) ?? plain(piece, query, match.at, match.expected)];
 }

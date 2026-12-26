@@ -4,6 +4,7 @@ import { read, TooComplex } from './reading.ts';
 
 const BLANK = /^[ \t\r\n]$/;
 const BREAK = /[\r\n]/;
+const WORD_END = /^[\w']$/;
 const PUNCTUATION = /^[?&=,;()]?$/;
 /** More dropped blanks than findings are shown: such a query is not judged. */
 const MOST = 100;
@@ -26,9 +27,12 @@ function blanksAt(text: string, at: number): Run | undefined {
 
 /** What may stand instead of the run: nothing, or for a line break between words one blank. */
 function instead(text: string, { from, to }: Run): string[] {
-  if (!BREAK.test(text.slice(from, to))) return [''];
+  // Without the blank two words would run into one.
+  const parts = WORD_END.test(text.charAt(from - 1)) && WORD_END.test(text.charAt(to));
+  if (!BREAK.test(text.slice(from, to))) return parts ? [] : [''];
   const beside = PUNCTUATION.test(text.charAt(from - 1)) || PUNCTUATION.test(text.charAt(to));
-  return beside ? [''] : [' ', ''];
+  if (beside) return [''];
+  return parts ? [' '] : [' ', ''];
 }
 
 function replaced({ text, places }: Evened, { from, to }: Run, other: string): Evened {
