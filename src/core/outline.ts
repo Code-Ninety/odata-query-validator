@@ -1,3 +1,4 @@
+import { readOption } from './options-read.ts';
 import type { Piece } from './pieces.ts';
 
 /** A place in the query. */
@@ -76,6 +77,6 @@ export const MAX_DEPTH = 100;
  * Reads a piece the grammar has accepted, so that names, operators and functions can be looked at.
  * Places are places in the query. Not read: the insides of $apply and $search.
  */
-export function outline(_piece: Piece): Option {
-  throw new Error('Not written yet.');
+export function outline(piece: Piece): Option {
+  return readOption(piece);
 }
