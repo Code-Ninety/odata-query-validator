@@ -6,8 +6,9 @@ import { lint } from './lint.ts';
 import { type Match, match, type Names } from './match.ts';
 import type { Metadata } from './metadata.ts';
 import { explain } from './mistakes.ts';
+import { checkNames } from './names.ts';
 import { MAX_DEPTH, outline } from './outline.ts';
-import { type Kind, splitQuery } from './pieces.ts';
+import { type Kind, type Piece, splitQuery } from './pieces.ts';
 import { read, TooComplex, withReading } from './reading.ts';
 import type { Service } from './services.ts';
 
@@ -53,10 +54,20 @@ function judge(query: string, options: Options): Finding[] {
   if (pieces.length === 0) found.push(alone('unfinished', query.length, EMPTY));
   for (const piece of pieces) found.push(...explain(piece, query));
   found.push(...lint(pieces, query));
-  for (const piece of pieces) {
-    if (OUTLINED.has(piece.rule) && read(piece.rule, piece.text).outcome !== 'invalid') {
-      found.push(...caseWarnings(outline(piece)));
-    }
+  found.push(...beyondGrammar(pieces, options));
+  return found;
+}
+
+/** What can only be asked about a piece that the grammar takes: names and the case of keywords. */
+function beyondGrammar(pieces: readonly Piece[], { metadata, from }: Options): Finding[] {
+  const taken = (piece: Piece) => read(piece.rule, piece.text).outcome !== 'invalid';
+  const found: Finding[] = [];
+  const outlines = pieces.filter((piece) => OUTLINED.has(piece.rule) && taken(piece)).map(outline);
+  for (const option of outlines) found.push(...caseWarnings(option));
+  if (metadata === undefined) return found;
+  const path = pieces.find((piece) => !OUTLINED.has(piece.rule));
+  if (path === undefined || taken(path)) {
+    found.push(...checkNames(path, outlines, metadata, from));
   }
   return found;
 }

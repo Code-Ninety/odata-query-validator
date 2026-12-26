@@ -1,3 +1,6 @@
+import { Csdl, type Declared } from './csdl.ts';
+import { readXml } from './xml.ts';
+
 /** The names in a service's $metadata document (CSDL XML). */
 export interface Metadata {
   /** Entity sets and singletons, with the full name of their type. */
@@ -24,10 +27,51 @@ export interface Member {
 /** The longest document that is read, in UTF-16 units. */
 export const MAX_METADATA = 50_000_000;
 
+/** A schema's alias is replaced by its namespace. */
+function fullName(name: string, aliases: ReadonlyMap<string, string>): string {
+  const dot = name.lastIndexOf('.');
+  const namespace = aliases.get(name.slice(0, Math.max(0, dot)));
+  return namespace === undefined ? name : `${namespace}${name.slice(dot)}`;
+}
+
+/** A type and its base types that are not built yet, the type first. Circles are cut. */
+function chainOf(name: string, csdl: Csdl, built: ReadonlyMap<string, StructuredType>): string[] {
+  const chain: string[] = [];
+  const seen = new Set<string>();
+  let next: string | undefined = name;
+  while (next !== undefined && csdl.types.has(next) && !(built.has(next) || seen.has(next))) {
+    chain.push(next);
+    seen.add(next);
+    const base: string | undefined = csdl.types.get(next)?.base;
+    next = base === undefined ? undefined : fullName(base, csdl.aliases);
+  }
+  return chain;
+}
+
+function build(name: string, csdl: Csdl, built: Map<string, StructuredType>): void {
+  const declared = csdl.types.get(name) as Declared;
+  const base = built.get(fullName(declared.base ?? '', csdl.aliases));
+  const members = new Map(base?.members);
+  for (const [member, written] of declared.members) {
+    members.set(member, { ...written, type: fullName(written.type, csdl.aliases) });
+  }
+  built.set(name, { name, members, open: declared.open || base?.open === true });
+}
+
 /**
  * Reads a $metadata document. Throws a SyntaxError with line and column for XML that is broken,
  * and for any document type declaration: entities of a document are never expanded.
  */
-export function readMetadata(_xml: string): Metadata {
-  throw new Error('Not written yet.');
+export function readMetadata(xml: string): Metadata {
+  if (xml.length > MAX_METADATA) {
+    throw new RangeError(`The $metadata document is longer than ${MAX_METADATA} characters.`);
+  }
+  const csdl = new Csdl();
+  readXml(xml, csdl);
+  const types = new Map<string, StructuredType>();
+  for (const name of csdl.types.keys()) {
+    for (const next of chainOf(name, csdl, types).reverse()) build(next, csdl, types);
+  }
+  const sets = [...csdl.sets].map(([set, type]) => [set, fullName(type, csdl.aliases)] as const);
+  return { sets: new Map(sets), types };
 }
