@@ -1,12 +1,18 @@
+import { tooDeepAt } from './depth.ts';
 import type { Finding } from './finding.ts';
 import { odataGrammar } from './grammar.ts';
 import { type Match, match, type Names } from './match.ts';
 import type { Metadata } from './metadata.ts';
-import type { Kind } from './pieces.ts';
+import { explain } from './mistakes.ts';
+import { MAX_DEPTH } from './outline.ts';
+import { type Kind, splitQuery } from './pieces.ts';
+import { TooComplex, withReading } from './reading.ts';
 import type { Service } from './services.ts';
 
 /** The longest query that is read, in UTF-16 units. Dataverse stops at 65,536 characters. */
 export const MAX_LENGTH = 65_536;
+/** The most findings of one call. */
+const MOST = 100;
 
 export interface Options {
   /** What the text is. Left out, it is told from the text itself: see SPEC.md. */
@@ -21,9 +27,48 @@ export interface Options {
   readonly strict?: boolean | undefined;
 }
 
+const EMPTY = "The query is empty. Write a filter such as Name eq 'x', or options such as $top=5.";
+
+function refuse(query: string, { from, metadata }: Options): void {
+  if (query.length > MAX_LENGTH) {
+    throw new RangeError(`The query is longer than ${MAX_LENGTH} characters.`);
+  }
+  if (from === undefined) return;
+  if (metadata === undefined) throw new RangeError('"from" needs "metadata".');
+  if (!metadata.sets.has(from)) {
+    throw new RangeError('The metadata has no entity set of the name given as "from".');
+  }
+}
+
+function alone(code: string, place: number, message: string): Finding {
+  return { severity: 'error', code, start: place, end: place, message };
+}
+
+function judge(query: string, options: Options): Finding[] {
+  const { pieces, findings } = splitQuery(query, options);
+  const found = [...findings];
+  if (pieces.length === 0) found.push(alone('unfinished', query.length, EMPTY));
+  for (const piece of pieces) found.push(...explain(piece, query));
+  return found;
+}
+
 /** Checks a query: a URL, its options, or a filter on its own. Findings stand in the order of the text. */
-export function check(_query: string, _options: Options = {}): Finding[] {
-  throw new Error('Not written yet.');
+export function check(query: string, options: Options = {}): Finding[] {
+  refuse(query, options);
+  if (query.trim() === '') return [alone('unfinished', 0, EMPTY)];
+  const deep = tooDeepAt(query);
+  if (deep >= 0) {
+    const message = `More than ${MAX_DEPTH} brackets or signs stand inside each other. The query was not judged.`;
+    return [alone('too-deep', deep, message)];
+  }
+  try {
+    const found = withReading(options.strict === true, () => judge(query, options));
+    return found.sort((a, b) => a.start - b.start).slice(0, MOST);
+  } catch (error) {
+    if (!(error instanceof TooComplex)) throw error;
+    const message = 'This query takes more steps to read than are allowed. It was not judged.';
+    return [alone('too-complex', 0, message)];
+  }
 }
 
 /** Matches a text against one rule of the official OData grammar, by the letter. */

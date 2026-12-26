@@ -1,0 +1,42 @@
+import { compileGrammar, type Grammar } from './abnf.ts';
+import { odataGrammar } from './grammar.ts';
+import { GRAMMAR_TEXTS } from './grammar-text.ts';
+import { MAX_STEPS, type Match, matchCounted } from './match.ts';
+
+/** More steps than one call of `check` may take. */
+export class TooComplex extends Error {}
+
+/** The comment at `odataIdentifier` allows the letters of every language, which ALPHA leaves out. */
+const LETTERS = [
+  '%xAA / %xB5 / %xBA / %xC0-D6 / %xD8-F6 / %xF8-2FF / %x370-37D / %x37F-1FFF / %x200C-200D',
+  '%x2070-218F / %x2C00-2FEF / %x3040-D7FF / %xF900-FDCF / %xFDF0-FFFD / %x10000-EFFFF',
+].join(' / ');
+const ANY_LANGUAGE = `identifierLeadingCharacter =/ ${LETTERS}\nidentifierCharacter =/ ${LETTERS}`;
+
+let lenient: Grammar | undefined;
+let session: { readonly strict: boolean; left: number } | undefined;
+
+/** Runs `work` with one count of steps for all its matches. */
+export function withReading<T>(strict: boolean, work: () => T): T {
+  if (session !== undefined) return work();
+  session = { strict, left: MAX_STEPS };
+  try {
+    return work();
+  } finally {
+    session = undefined;
+  }
+}
+
+export function isStrict(): boolean {
+  return session?.strict === true;
+}
+
+export function read(rule: string, text: string): Match {
+  if (!isStrict()) lenient ??= compileGrammar([...GRAMMAR_TEXTS, ANY_LANGUAGE]);
+  const grammar = isStrict() ? odataGrammar() : (lenient as Grammar);
+  const maxSteps = session?.left ?? MAX_STEPS;
+  const { match, steps } = matchCounted(grammar, rule, text, { maxSteps });
+  if (session !== undefined) session.left -= steps;
+  if (match.outcome === 'too-complex') throw new TooComplex();
+  return match;
+}
