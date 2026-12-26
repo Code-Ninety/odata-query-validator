@@ -1,0 +1,4537 @@
+{
+ "notice": "Converted from the test cases of the OASIS OData TC. Copyright OASIS Open. All Rights Reserved. Terms: LICENSE-OASIS.txt",
+ "repository": "https://github.com/oasis-tcs/odata-abnf",
+ "commit": "8646cfd15678d3f113bb015f44bcc7f51f85aa01",
+ "suites": [
+  {
+   "file": "abnf/odata-abnf-testcases.yaml",
+   "names": {
+    "customAggregate": [],
+    "expressionAlias": [],
+    "action": [
+     "ActionName",
+     "Cluster",
+     "Discount",
+     "Rejection"
+    ],
+    "actionImport": [
+     "Activation"
+    ],
+    "complexColProperty": [
+     "Addresses",
+     "_at_Core_dot_Messages"
+    ],
+    "complexColFunction": [
+     "MostPopularAddresses"
+    ],
+    "complexColFunctionImport": [
+     "TheMostPopularAddresses"
+    ],
+    "complexFunction": [
+     "MostPopularAddress"
+    ],
+    "complexFunctionImport": [
+     "TheMostPopularAddress"
+    ],
+    "complexProperty": [
+     "Address"
+    ],
+    "complexTypeName": [
+     "Address",
+     "AddressWithLocation"
+    ],
+    "customName": [
+     "!deltatoken",
+     "!special",
+     "find"
+    ],
+    "entityAnnotationInFragment": [
+     "@Namespace.EntityTerm"
+    ],
+    "entityAnnotationInQuery": [
+     "@Namespace.EntityTerm"
+    ],
+    "entityColFunction": [
+     "AllOrders",
+     "ProductsByColor",
+     "WithIngredients"
+    ],
+    "entityColFunctionImport": [
+     "AllProductsByColor",
+     "AllProductsByCategoryId",
+     "EmployeesByManager",
+     "ProductsByCategoryId",
+     "ProductsByColor",
+     "ProductsByComplex",
+     "ProductsByCustomer",
+     "ProductsOrderedBy"
+    ],
+    "entityColNavigationProperty": [
+     "DirectReports",
+     "Items",
+     "Orders",
+     "Products",
+     "Sales"
+    ],
+    "entityFunction": [
+     "BestProduct",
+     "MostExpensive"
+    ],
+    "entityFunctionImport": [
+     "TheBestProduct"
+    ],
+    "entityNavigationProperty": [
+     "Category",
+     "Continent",
+     "Country",
+     "Countries",
+     "CountrySet",
+     "Currency",
+     "Customer",
+     "Customers",
+     "Manager",
+     "Product",
+     "ProductGroup",
+     "Supplier",
+     "Time"
+    ],
+    "entitySetName": [
+     "Categories",
+     "Countries",
+     "Customers",
+     "Employees",
+     "LeaveRequests",
+     "Orders",
+     "OrderItems",
+     "People",
+     "Products",
+     "Sales",
+     "SalesOrganizations",
+     "Suppliers"
+    ],
+    "entityTypeName": [
+     "Customer",
+     "Employee",
+     "Manager",
+     "BestSellingProduct",
+     "PreferredSupplier",
+     "VipCustomer"
+    ],
+    "enumerationMember": [
+     "Solid",
+     "Yellow"
+    ],
+    "enumerationTypeName": [
+     "NameKind",
+     "Pattern"
+    ],
+    "keyPathLiteral": [
+     "1",
+     "2001",
+     "A1245",
+     "O'Neil",
+     "O%27Neil",
+     "Smartphone%2FTablet"
+    ],
+    "namespacePart": [
+     "Core",
+     "Measures",
+     "Model",
+     "Namespace",
+     "odata",
+     "SaM",
+     "Sales",
+     "Special"
+    ],
+    "parameterName": [
+     "categoryId",
+     "color",
+     "colors",
+     "customer",
+     "Customers",
+     "complex",
+     "Ingredients",
+     "Kind",
+     "Location",
+     "ManagerID",
+     "Number",
+     "Rank",
+     "Size",
+     "What",
+     "Where",
+     "Word",
+     "Word1",
+     "Word2"
+    ],
+    "primitiveAnnotationInQuery": [
+     "@Measures.Currency"
+    ],
+    "primitiveColFunction": [
+     "MostPopularNames"
+    ],
+    "primitiveColFunctionImport": [
+     "TheMostPopularNames"
+    ],
+    "primitiveColProperty": [
+     "EmailAddresses",
+     "Names",
+     "Sizes"
+    ],
+    "primitiveFunction": [
+     "Available",
+     "MostPopularCategory",
+     "MostPopularName",
+     "PhoneticallySimilar",
+     "GeoLocation"
+    ],
+    "primitiveKeyProperty": [
+     "Code",
+     "Date",
+     "ID",
+     "ItemID",
+     "OrderID",
+     "Size"
+    ],
+    "primitiveNonKeyProperty": [
+     "AccountRepresentative",
+     "Age",
+     "Amount",
+     "BirthDate",
+     "City",
+     "code",
+     "CompanyName",
+     "ContactName",
+     "Completed",
+     "Cost",
+     "CountryCode",
+     "eyeColor",
+     "FirstName",
+     "LastName",
+     "LifeTime",
+     "Line",
+     "Location",
+     "message",
+     "Month",
+     "Name",
+     "Population",
+     "Price",
+     "Quantity",
+     "Rating",
+     "ReleaseDate",
+     "Revenue",
+     "SalesArea",
+     "severity",
+     "Shipped",
+     "Spokesperson",
+     "State",
+     "Status",
+     "Street",
+     "style",
+     "SumAmount",
+     "TaxRate",
+     "Title",
+     "X",
+     "ZipCode"
+    ],
+    "singletonEntity": [
+     "BestProductEverCreated",
+     "MainSupplier",
+     "SingletonEntity"
+    ],
+    "streamProperty": [
+     "Thumbnail"
+    ]
+   },
+   "cases": [
+    {
+     "name": "URI with IPv4 address, path and trailing slash",
+     "rule": "odataUri",
+     "input": "http://127.0.0.1:8080/MyService/",
+     "failAt": null
+    },
+    {
+     "name": "URI with IPv6 address, path and trailing slash",
+     "rule": "odataUri",
+     "input": "https://[2001:db8:85a3:8d3:1319:8a2e:370:7348]:8080/MyService/",
+     "failAt": null
+    },
+    {
+     "name": "URI without schema separator",
+     "rule": "odataUri",
+     "input": "http//My.Org/",
+     "failAt": 4
+    },
+    {
+     "name": "Binary with X",
+     "rule": "binaryLiteral",
+     "input": "X'1a2B3c4D'",
+     "failAt": 0
+    },
+    {
+     "name": "Binary - f",
+     "rule": "binaryLiteral",
+     "input": "binary'Zg=='",
+     "failAt": null
+    },
+    {
+     "name": "Binary - f (pad character is optional)",
+     "rule": "binaryLiteral",
+     "input": "binary'Zg'",
+     "failAt": null
+    },
+    {
+     "name": "Binary - fo (pad character is optional)",
+     "rule": "binaryLiteral",
+     "input": "binary'Zm8='",
+     "failAt": null
+    },
+    {
+     "name": "Binary - fooba",
+     "rule": "binaryLiteral",
+     "input": "binary'Zm9vYmE='",
+     "failAt": null
+    },
+    {
+     "name": "Binary - foobar",
+     "rule": "binaryLiteral",
+     "input": "binary'Zm9vYmFy'",
+     "failAt": null
+    },
+    {
+     "name": "Boolean - true",
+     "rule": "boolean",
+     "input": "true",
+     "failAt": null
+    },
+    {
+     "name": "Boolean - false",
+     "rule": "boolean",
+     "input": "false",
+     "failAt": null
+    },
+    {
+     "name": "Boolean - literals are case-insensitive",
+     "rule": "boolean",
+     "input": "tRUe",
+     "failAt": null
+    },
+    {
+     "name": "Date in URL",
+     "rule": "date",
+     "input": "2012-09-03",
+     "failAt": null
+    },
+    {
+     "name": "Date",
+     "rule": "date",
+     "input": "2012-09-20",
+     "failAt": null
+    },
+    {
+     "name": "Date",
+     "rule": "date",
+     "input": "2012-09-03",
+     "failAt": null
+    },
+    {
+     "name": "Date: year zero",
+     "rule": "date",
+     "input": "0000-01-01",
+     "failAt": null
+    },
+    {
+     "name": "Date: negative",
+     "rule": "date",
+     "input": "-10000-04-01",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: no seconds",
+     "rule": "dateTimeOffsetValue",
+     "input": "2012-09-03T13:52Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: seconds",
+     "rule": "dateTimeOffsetValue",
+     "input": "2012-09-03T22:09:02Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: leap second",
+     "rule": "dateTimeOffsetValue",
+     "input": "1972-06-30T23:59:60Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: subseconds",
+     "rule": "dateTimeOffsetValue",
+     "input": "2012-08-31T18:19:22.1Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: year zero",
+     "rule": "dateTimeOffsetValue",
+     "input": "0000-01-01T00:00Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: negative",
+     "rule": "dateTimeOffsetValue",
+     "input": "-10000-04-01T00:00Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: Midnight this day",
+     "rule": "dateTimeOffsetValue",
+     "input": "2011-12-31T24:00Z",
+     "failAt": 12
+    },
+    {
+     "name": "DateTimeOffset: Midnight this day with seconds",
+     "rule": "dateTimeOffsetValue",
+     "input": "2011-12-31T24:00:00Z",
+     "failAt": 12
+    },
+    {
+     "name": "DateTimeOffset: UTC",
+     "rule": "dateTimeOffsetValue",
+     "input": "2012-09-03T12:53Z",
+     "failAt": null
+    },
+    {
+     "name": "DateTimeOffset: negative infinity",
+     "rule": "dateTimeOffsetValue",
+     "input": "-INF",
+     "failAt": 1
+    },
+    {
+     "name": "DateTimeOffset: positive infinity",
+     "rule": "dateTimeOffsetValue",
+     "input": "INF",
+     "failAt": 0
+    },
+    {
+     "name": "DateTimeOffset: no percent-encoding in payloads",
+     "rule": "dateTimeOffsetValue",
+     "input": "2012-09-03T23%3A59Z",
+     "failAt": 13
+    },
+    {
+     "name": "DateTimeOffset: no percent-encoding in payloads",
+     "rule": "dateTimeOffsetValue",
+     "input": "2012-09-03T23:59+01%3A00",
+     "failAt": 19
+    },
+    {
+     "name": "DateTimeOffset - legacy rule name for Temporal spec",
+     "rule": "dateTimeOffsetValueInUrl",
+     "input": "2012-09-03T23%3A59%2B01%3A00",
+     "failAt": null
+    },
+    {
+     "name": "Decimal",
+     "rule": "decimalValue",
+     "input": "3.14",
+     "failAt": null
+    },
+    {
+     "name": "Decimal - exponential notation",
+     "rule": "decimalValue",
+     "input": "1e-101",
+     "failAt": null
+    },
+    {
+     "name": "Decimal - negative infinity",
+     "rule": "decimalValue",
+     "input": "-INF",
+     "failAt": null
+    },
+    {
+     "name": "Decimal - not a number",
+     "rule": "decimalValue",
+     "input": "NaN",
+     "failAt": null
+    },
+    {
+     "name": "Duration",
+     "rule": "durationValue",
+     "input": "-P6DT23H59M59.9999S",
+     "failAt": null
+    },
+    {
+     "name": "Duration in body - no months allowed",
+     "rule": "durationValue",
+     "input": "P1M6DT23H59M59.9999S",
+     "failAt": 2
+    },
+    {
+     "name": "Decimal - negative integer",
+     "rule": "decimalValue",
+     "input": "-2",
+     "failAt": null
+    },
+    {
+     "name": "Decimal - positive integer",
+     "rule": "decimalValue",
+     "input": "+42",
+     "failAt": null
+    },
+    {
+     "name": "Decimal: no digit before decimal point",
+     "rule": "decimalValue",
+     "input": ".1",
+     "failAt": 0
+    },
+    {
+     "name": "Double",
+     "rule": "doubleValue",
+     "input": "3.14",
+     "failAt": null
+    },
+    {
+     "name": "Double with at most one exponent",
+     "rule": "doubleValue",
+     "input": "-0.314e1e2",
+     "failAt": 8
+    },
+    {
+     "name": "Negative infinity",
+     "rule": "doubleValue",
+     "input": "-INF",
+     "failAt": null
+    },
+    {
+     "name": "Positive infinity",
+     "rule": "doubleValue",
+     "input": "INF",
+     "failAt": null
+    },
+    {
+     "name": "Not a Number",
+     "rule": "doubleValue",
+     "input": "NaN",
+     "failAt": null
+    },
+    {
+     "name": "Double in URL",
+     "rule": "doubleLiteral",
+     "input": "-0.314e1",
+     "failAt": null
+    },
+    {
+     "name": "Single in URL",
+     "rule": "singleLiteral",
+     "input": "%2B0.314e%2B1",
+     "failAt": null
+    },
+    {
+     "name": "Single",
+     "rule": "singleValue",
+     "input": "+0.314e+1",
+     "failAt": null
+    },
+    {
+     "name": "SByte",
+     "rule": "sbyteValue",
+     "input": "-128",
+     "failAt": null
+    },
+    {
+     "name": "Int16 in URL",
+     "rule": "int16Literal",
+     "input": "%2B32000",
+     "failAt": null
+    },
+    {
+     "name": "Int16",
+     "rule": "int16Value",
+     "input": "+32000",
+     "failAt": null
+    },
+    {
+     "name": "Int32",
+     "rule": "int32Value",
+     "input": "-2000000000",
+     "failAt": null
+    },
+    {
+     "name": "Int64 in URL",
+     "rule": "int64Literal",
+     "input": "%2B1234567890123456789",
+     "failAt": null
+    },
+    {
+     "name": "Int64",
+     "rule": "int64Value",
+     "input": "1234567890123456789",
+     "failAt": null
+    },
+    {
+     "name": "String",
+     "rule": "stringLiteral",
+     "input": "'ABCDEFGHIHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&('')*+,;=:@'",
+     "failAt": null
+    },
+    {
+     "name": "String",
+     "rule": "stringLiteral",
+     "input": "'O''Neil'",
+     "failAt": null
+    },
+    {
+     "name": "String",
+     "rule": "stringLiteral",
+     "input": "%27O'%27Neil'",
+     "failAt": null
+    },
+    {
+     "name": "String",
+     "rule": "stringLiteral",
+     "input": "'O%27Neil'",
+     "failAt": 5
+    },
+    {
+     "name": "String",
+     "rule": "stringLiteral",
+     "input": "'%26%28'",
+     "failAt": null
+    },
+    {
+     "name": "primitive value in request body - enumeration member",
+     "rule": "primitiveValue",
+     "input": "Yellow",
+     "failAt": null
+    },
+    {
+     "name": "primitive value in request body - geo point",
+     "rule": "primitiveValue",
+     "input": "SRID=0;Point(142.1 64.1)",
+     "failAt": null
+    },
+    {
+     "name": "primitive value in request body - integer",
+     "rule": "primitiveValue",
+     "input": "0123456789",
+     "failAt": null
+    },
+    {
+     "name": "primitive value in request body - guid",
+     "rule": "primitiveValue",
+     "input": "01234567-89ab-cdef-0123-456789abcdef",
+     "failAt": null
+    },
+    {
+     "name": "primitive value in request body - binary",
+     "rule": "primitiveValue",
+     "input": "a123456789abcdefABA=",
+     "failAt": null
+    },
+    {
+     "name": "Resource Path - Entity Set",
+     "rule": "resourcePath",
+     "input": "Categories",
+     "failAt": null
+    },
+    {
+     "name": "Resource Path - Entity",
+     "rule": "resourcePath",
+     "input": "Categories(11)",
+     "failAt": null
+    },
+    {
+     "name": "Resource Path - Entity",
+     "rule": "resourcePath",
+     "input": "Categories(ID=1)",
+     "failAt": null
+    },
+    {
+     "name": "Key",
+     "rule": "stringLiteral",
+     "input": "'Hugo''s%20Tavern'",
+     "failAt": null
+    },
+    {
+     "name": "Correct Guid",
+     "rule": "guid",
+     "input": "01234567-89ab-cdef-0123-456789abcdef",
+     "failAt": null
+    },
+    {
+     "name": "Guid with wrong character",
+     "rule": "guid",
+     "input": "01234g67-89ab-cdef-0123-456789abcdef",
+     "failAt": 5
+    },
+    {
+     "name": "TimeOfDay - no percent-encoding in payloads",
+     "rule": "timeOfDayValue",
+     "input": "11%3A22%3a33",
+     "failAt": 2
+    },
+    {
+     "name": "TimeOfDay: no seconds",
+     "rule": "timeOfDayValue",
+     "input": "11:22",
+     "failAt": null
+    },
+    {
+     "name": "Identifier",
+     "rule": "odataIdentifier",
+     "input": "TheQuickBrownFoxSays42",
+     "failAt": null
+    },
+    {
+     "name": "Identifier: no starting digit",
+     "rule": "odataIdentifier",
+     "input": "0time",
+     "failAt": 0
+    },
+    {
+     "name": "Identifier: no dots within",
+     "rule": "odataIdentifier",
+     "input": "No.Dot",
+     "failAt": 2
+    },
+    {
+     "name": "Entity Set",
+     "rule": "resourcePath",
+     "input": "Products",
+     "failAt": null
+    },
+    {
+     "name": "Inline Parameter Syntax",
+     "rule": "odataUri",
+     "input": "http://host/service/EmployeesByManager(ManagerID=3)",
+     "failAt": null
+    },
+    {
+     "name": "Inline Parameter Syntax",
+     "rule": "odataUri",
+     "input": "http://host/service/EmployeesByManager(ManagerID=@p1)?@p1=3",
+     "failAt": null
+    },
+    {
+     "name": "Inline Parameter Syntax",
+     "rule": "odataUri",
+     "input": "http://host/service/EmployeesByManager?ManagerID=3",
+     "failAt": null
+    },
+    {
+     "name": "Inline Parameter Syntax",
+     "rule": "odataUri",
+     "input": "http://host/service/EmployeesByManager?@ManagerID=3",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - service root URL",
+     "rule": "odataUri",
+     "input": "http://services.odata.org/OData/OData.svc/",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - service root directly at server root",
+     "rule": "odataUri",
+     "input": "http://My.Org:80/",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - key with key property alias",
+     "rule": "resourcePath",
+     "input": "Categories(KeyAlias=1)",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - key with parameter alias - long form",
+     "rule": "odataRelativeUri",
+     "input": "Categories(ID=@key)?@key=1",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - query options",
+     "rule": "queryOptions",
+     "input": "$top=2&$orderby=Name",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - resource path and query options",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products?$top=2&$orderby=Name",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - single quotes",
+     "rule": "odataRelativeUri",
+     "input": "Customers('O''Neil')",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - single quotes",
+     "rule": "odataRelativeUri",
+     "input": "Customers(%27O%27%27Neil%27)",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - parentheses",
+     "rule": "odataRelativeUri",
+     "input": "Customers%28%27O%27%27Neil%27%29",
+     "failAt": null
+    },
+    {
+     "name": "2 URL Components - encoded forward slash",
+     "rule": "odataUri",
+     "input": "http://host/service/Categories('Smartphone%2FTablet')",
+     "failAt": null
+    },
+    {
+     "name": "4.1 - Metadata URL",
+     "rule": "odataUri",
+     "input": "http://services.odata.org/OData/OData.svc/$metadata",
+     "failAt": null
+    },
+    {
+     "name": "4.1 - Metadata URL - CSDL JSON",
+     "rule": "odataUri",
+     "input": "http://services.odata.org/OData/OData.svc/$metadata?$format=json",
+     "failAt": null
+    },
+    {
+     "name": "4.2 - Batch URL",
+     "rule": "odataUri",
+     "input": "http://services.odata.org/OData/OData.svc/$batch",
+     "failAt": null
+    },
+    {
+     "name": "4.2 - Batch URL - JSON batch response",
+     "rule": "odataUri",
+     "input": "http://services.odata.org/OData/OData.svc/$batch?$format=json",
+     "failAt": null
+    },
+    {
+     "name": "4.2 - Batch URL - multipart batch response",
+     "rule": "odataUri",
+     "input": "http://services.odata.org/OData/OData.svc/$batch?$format=multipart/mixed",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - entity set",
+     "rule": "entitySetName",
+     "input": "Products",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - no leading dot",
+     "rule": "odataRelativeUri",
+     "input": ".Products('foo')",
+     "failAt": 0
+    },
+    {
+     "name": "4.3 Addressing entities - function call with subsequent key segment",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCategoryId(categoryId=2)(2)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - function call with alias",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCategoryId(categoryId=@cat)?@cat=2",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - function call with alias for expression",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCategoryId(categoryId=@cat)?@cat=Model.MostPopularCategory(Rank=2)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - function call with query parameter",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCategoryId(categoryId=2)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - function call with query parameter",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCategoryId?@categoryId=2",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - function parameter",
+     "rule": "functionParameter",
+     "input": "color='red'",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - bound function call with implicit parameter aliases",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Model.ProductsByColor?@color='red'",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (short)",
+     "rule": "resourcePath",
+     "input": "Categories(1)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (short)",
+     "rule": "odataRelativeUri",
+     "input": "Customers(1)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (string)",
+     "rule": "resourcePath",
+     "input": "Categories('Tablet')",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (string)",
+     "rule": "resourcePath",
+     "input": "Categories('7''''%20Tablet')",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (string)",
+     "rule": "resourcePath",
+     "input": "Categories%28%27Tablet%27%29",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (wrong)",
+     "rule": "resourcePath",
+     "input": "Categories('Tablet/Slate')",
+     "failAt": 18
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (string)",
+     "rule": "resourcePath",
+     "input": "Categories('Tablet%20%28small%29')",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (string)",
+     "rule": "resourcePath",
+     "input": "Categories('Tablet%20(small)')",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (string)",
+     "rule": "resourcePath",
+     "input": "Categories('Tablet%20)small(')",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (timestamp, percent-encoded colon)",
+     "rule": "resourcePath",
+     "input": "Categories(2018-02-13T23%3A59%3A59Z)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (time)",
+     "rule": "resourcePath",
+     "input": "Categories(23:59:59)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (time, percent-encoded colon)",
+     "rule": "resourcePath",
+     "input": "Categories(23%3A59%3A59)",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (multi-part key)",
+     "rule": "resourcePath",
+     "input": "OrderItems(OrderID=1,ItemID='a')",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single entity (wrong multi-part key)",
+     "rule": "resourcePath",
+     "input": "OrderItems(OrderID=1;ItemID='a')",
+     "failAt": 20
+    },
+    {
+     "name": "4.3 Addressing entities - bound operation on entity set",
+     "rule": "resourcePath",
+     "input": "Products/Model.MostExpensive()",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - follow navigation property and call function - no parens",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products/Model.AllOrders",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - follow navigation property and call function - no namespace",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products/AllOrders",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - singleton entities",
+     "rule": "resourcePath",
+     "input": "SingletonEntity",
+     "failAt": null
+    },
+    {
+     "name": "4.3 Addressing entities - single navigation property in complex type",
+     "rule": "resourcePath",
+     "input": "Customers(1)/Address/Country",
+     "failAt": null
+    },
+    {
+     "name": "4.3.1 Canonical URL",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products(1)",
+     "failAt": null
+    },
+    {
+     "name": "4.3.4 $entity with OData URL",
+     "rule": "odataRelativeUri",
+     "input": "$entity?$id=http://host/path",
+     "failAt": null
+    },
+    {
+     "name": "4.3.4 $entity with URN",
+     "rule": "odataRelativeUri",
+     "input": "$entity?$id=urn:some:id",
+     "failAt": null
+    },
+    {
+     "name": "4.3.4 $entity with URN, id without $ prefix",
+     "rule": "odataRelativeUri",
+     "input": "$entity?id=urn:some:id",
+     "failAt": null
+    },
+    {
+     "name": "4.3.4 $entity with OData URL, $select and $expand fails without type-cast",
+     "rule": "odataRelativeUri",
+     "input": "$entity?$id=http://myservice/Customers('ALFKI')&$select=CompanyName,ContactName&$expand=Orders",
+     "failAt": 48
+    },
+    {
+     "name": "4.3.4 $entity with OData URL, $select and $expand",
+     "rule": "odataRelativeUri",
+     "input": "$entity/Model.Customer?$id=http://myservice/Customers('ALFKI')&$select=CompanyName,ContactName&$expand=Orders",
+     "failAt": null
+    },
+    {
+     "name": "4.3.6  Key-as-Segment - single entity (string single-part key)",
+     "rule": "resourcePath",
+     "input": "Employees/A1245",
+     "failAt": null
+    },
+    {
+     "name": "4.3.6  Key-as-Segment - single entity (string single-part key)",
+     "rule": "resourcePath",
+     "input": "People/O'Neil",
+     "failAt": null
+    },
+    {
+     "name": "4.3.6  Key-as-Segment - single entity (string single-part key)",
+     "rule": "resourcePath",
+     "input": "Categories/Smartphone%2FTablet",
+     "failAt": null
+    },
+    {
+     "name": "4.3.6  Key-as-Segment - single entity (multi-part key)",
+     "rule": "resourcePath",
+     "input": "OrderItems/2001/1",
+     "failAt": null
+    },
+    {
+     "name": "4.3.6  Key-as-Segment - navigation (segment)",
+     "rule": "resourcePath",
+     "input": "Orders/1/Items",
+     "failAt": null
+    },
+    {
+     "name": "4.3.6  Key-as-Segment - navigation (segment)",
+     "rule": "resourcePath",
+     "input": "Orders/1/Items/1",
+     "failAt": null
+    },
+    {
+     "name": "4.4 Addressing Links between Entities",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products/$ref",
+     "failAt": null
+    },
+    {
+     "name": "4.4 Addressing Links between Entities",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products/$ref?$id=Products(0)",
+     "failAt": null
+    },
+    {
+     "name": "4.4 Addressing Links between Entities",
+     "rule": "odataRelativeUri",
+     "input": "Products(1)/Category/$ref",
+     "failAt": null
+    },
+    {
+     "name": "4.4 Addressing Links between Entities",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products(2)/$ref",
+     "failAt": null
+    },
+    {
+     "name": "4.4 Addressing Links between Entities",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Products(2)/$ref/$count",
+     "failAt": 30
+    },
+    {
+     "name": "4.5.1 Call action at service root",
+     "rule": "odataRelativeUri",
+     "input": "Model.Rejection",
+     "failAt": 5
+    },
+    {
+     "name": "4.5.2 Call function import - inline parameter",
+     "rule": "odataRelativeUri",
+     "input": "TheBestProduct(Size=3)",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call function import - only at service root",
+     "rule": "odataRelativeUri",
+     "input": "Categories/TheBestProduct()",
+     "failAt": 27
+    },
+    {
+     "name": "4.5.2 Call primitive function import",
+     "rule": "odataRelativeUri",
+     "input": "TheMostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call primitive collection function import",
+     "rule": "odataRelativeUri",
+     "input": "TheMostPopularNames()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularAddress()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex collection function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularAddresses()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex collection function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularAddresses()/$count",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex collection function with cast",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularAddresses()/Model.AddressWithLocation",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex collection function with cast",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularAddresses()/Model.AddressWithLocation/$count",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex collection function - multiple",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularAddresses()/Model.MostPopularNames()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound complex collection function - multiple, no namespace",
+     "rule": "odataRelativeUri",
+     "input": "Customers/MostPopularAddresses()/MostPopularNames()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound primitive function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound primitive function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularName()/$value",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound primitive collection function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularNames()",
+     "failAt": null
+    },
+    {
+     "name": "4.5.2 Call bound primitive collection function",
+     "rule": "odataRelativeUri",
+     "input": "Customers/Model.MostPopularNames()/$count",
+     "failAt": null
+    },
+    {
+     "name": "4.6 Addressing a Property - complex",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Address",
+     "failAt": null
+    },
+    {
+     "name": "4.6 Addressing a Property - complex path",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Address/Street",
+     "failAt": null
+    },
+    {
+     "name": "4.6 Addressing a Property - complex path with type cast",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Address/Model.AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "4.7 Addressing a Property Value",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/ID/$value",
+     "failAt": null
+    },
+    {
+     "name": "4.7 Addressing a Property Value - with $format",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/ID/$value?$format=json",
+     "failAt": null
+    },
+    {
+     "name": "4.7 Addressing a Property Value - property of complex",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Address/Street/$value",
+     "failAt": null
+    },
+    {
+     "name": "4.7 Named Stream Property - $value does not make sense here",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Thumbnail/$value",
+     "failAt": 24
+    },
+    {
+     "name": "4.8 Addressing entities - entity set with $count",
+     "rule": "odataRelativeUri",
+     "input": "Products/$count?$filter=Price gt 5.00",
+     "failAt": null
+    },
+    {
+     "name": "4.8 Addressing the Count - in $filter with navigation",
+     "rule": "filter",
+     "input": "$filter=Products/$count gt 0",
+     "failAt": null
+    },
+    {
+     "name": "4.8 Addressing the Count - in $filter with primitive collection",
+     "rule": "filter",
+     "input": "$filter=Sizes/$count gt 0",
+     "failAt": null
+    },
+    {
+     "name": "4.8 Addressing the Count - in $filter with filtered collection",
+     "rule": "filter",
+     "input": "$filter=Products/$count($filter=Price gt 5.00) gt 2",
+     "failAt": null
+    },
+    {
+     "name": "4.8 Addressing the Count - collection property with $count in $orderby",
+     "rule": "orderby",
+     "input": "$orderby=Addresses/$count",
+     "failAt": null
+    },
+    {
+     "name": "4.8 Addressing the Count - collection property with $count in $orderby",
+     "rule": "orderby",
+     "input": "$orderby=Sizes/$count",
+     "failAt": null
+    },
+    {
+     "name": "4.10 Addressing a Member of an Ordered Complex Collection",
+     "rule": "odataRelativeUri",
+     "input": "MainSupplier/Addresses/0",
+     "failAt": null
+    },
+    {
+     "name": "4.10 Addressing a Member of an Ordered Complex Collection with type-cast",
+     "rule": "odataRelativeUri",
+     "input": "Suppliers(1)/Addresses/Model.AddressWithLocation/-1",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - set of subtypes",
+     "rule": "odataRelativeUri",
+     "input": "Products/Model.BestSellingProduct",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - set of subtypes, then key access",
+     "rule": "odataRelativeUri",
+     "input": "Products/Model.BestSellingProduct(1)",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - key access, then cast to subtype",
+     "rule": "odataRelativeUri",
+     "input": "Products(1)/Model.BestSellingProduct",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - key access, then cast to subtype - only once",
+     "rule": "odataRelativeUri",
+     "input": "Products(1)/Model.BestSellingProduct/Model.BestSellingProduct",
+     "failAt": 61
+    },
+    {
+     "name": "4.11 Inheritance - complex type",
+     "rule": "odataRelativeUri",
+     "input": "Products(1)/Address/Model.AddressWithLocation",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - complex type with property",
+     "rule": "odataRelativeUri",
+     "input": "Products(1)/Address/Model.AddressWithLocation/Street",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - expressions: complex type",
+     "rule": "propertyPathExpr",
+     "input": "Address/Model.AddressWithLocation",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - expressions: complex type with path",
+     "rule": "propertyPathExpr",
+     "input": "Address/Model.AddressWithLocation/Street",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - expressions: complex type with path, no namespace",
+     "rule": "propertyPathExpr",
+     "input": "Address/AddressWithLocation/Street",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - $expand, no namespace",
+     "rule": "odataRelativeUri",
+     "input": "Categories?$expand=Products/BestSellingProduct",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - $expand",
+     "rule": "odataRelativeUri",
+     "input": "Products?$expand=Model.BestSellingProduct/Sales",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - $expand, no namespace",
+     "rule": "odataRelativeUri",
+     "input": "Products?$expand=BestSellingProduct/Sales",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - $expand",
+     "rule": "odataRelativeUri",
+     "input": "Categories?$expand=Products/Model.BestSellingProduct($select=Name)",
+     "failAt": null
+    },
+    {
+     "name": "4.11 Inheritance - $expand on complex resource",
+     "rule": "odataRelativeUri",
+     "input": "TheMostPopularAddresses()?$expand=Model.AddressWithLocation/Country",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter Path Segment - expression",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(Age gt 3)",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter Path Segment - multiple",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(@foo)/$filter(@bar)?@foo=Age gt 3&@bar=Price lt 5",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter Path Segment - with /$ref",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(@foo)/$filter(@bar)/$ref?@foo=Age gt 3&@bar=Price lt 5",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter Path Segment - with /$count",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(@foo)/$filter(@bar)/$count?@foo=Age gt 3&@bar=Price lt 5",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter Path Segment - multiple",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(@foo)/Special.ProductsByColor(color='red')/$filter(@bar)?@foo=Age gt 3&@bar=Price lt 5",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter Path Segment - with action",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(@foo)/Special.Cluster?@foo=Age gt 3",
+     "failAt": null
+    },
+    {
+     "name": "4.12 Filter expression in query",
+     "rule": "filter",
+     "input": "$filter=Addresses/$filter(endswith(Street,'St'))/$count lt 10",
+     "failAt": null
+    },
+    {
+     "name": "4.12 $each Path Segment",
+     "rule": "odataRelativeUri",
+     "input": "Products/$filter(@foo)/$each",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - entity set",
+     "rule": "odataRelativeUri",
+     "input": "People/$query",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - entity",
+     "rule": "odataRelativeUri",
+     "input": "People(42)/$query",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - collection of complex",
+     "rule": "odataRelativeUri",
+     "input": "People(42)/Addresses/$query",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - complex",
+     "rule": "odataRelativeUri",
+     "input": "People(42)/Address/$query",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - primitive",
+     "rule": "odataRelativeUri",
+     "input": "People(42)/FirstName/$query",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - bound function call",
+     "rule": "odataRelativeUri",
+     "input": "Categories(1)/Model.ProductsByColor(color=@c)/$query",
+     "failAt": null
+    },
+    {
+     "name": "4.17 Passing Query Options in the Request Body - function import with parameter",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByComplex(complex=@c)/$query",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter",
+     "rule": "filter",
+     "input": "$filter=true",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 $ is optional",
+     "rule": "filter",
+     "input": "filter=true",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter: no spaces",
+     "rule": "filter",
+     "input": "$filter =true",
+     "failAt": 7
+    },
+    {
+     "name": "5.1.1 Filter: no spaces",
+     "rule": "filter",
+     "input": "$filter= true",
+     "failAt": 9
+    },
+    {
+     "name": "5.1.1 Filter",
+     "rule": "filter",
+     "input": "$filter=Completed",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions",
+     "rule": "firstMemberExpr",
+     "input": "Product",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - single navigation",
+     "rule": "firstMemberExpr",
+     "input": "Product/Supplier",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - single-complex",
+     "rule": "firstMemberExpr",
+     "input": "Product/Supplier/Address",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - single-complex-primitive",
+     "rule": "firstMemberExpr",
+     "input": "Product/Supplier/Address/Street",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - single-complex-collection",
+     "rule": "firstMemberExpr",
+     "input": "Product/Supplier/Address/Products",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - stream",
+     "rule": "firstMemberExpr",
+     "input": "Address/Thumbnail",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - stream",
+     "rule": "firstMemberExpr",
+     "input": "Thumbnail/Model.Available()",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - single-colPrimitive",
+     "rule": "firstMemberExpr",
+     "input": "Product/Supplier/EmailAddresses",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1 Filter - member expressions - collection navigation - count",
+     "rule": "firstMemberExpr",
+     "input": "Products/$count",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.1 Equals",
+     "rule": "boolCommonExpr",
+     "input": "true eq false",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.1 boolean - only true and false",
+     "rule": "boolean",
+     "input": "0",
+     "failAt": 0
+    },
+    {
+     "name": "5.1.1.1.1 boolean - only true and false",
+     "rule": "boolean",
+     "input": "1",
+     "failAt": 0
+    },
+    {
+     "name": "5.1.1.1.1 Equals - Property",
+     "rule": "firstMemberExpr",
+     "input": "Size",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.1 Equals",
+     "rule": "boolCommonExpr",
+     "input": "Size eq true",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.1 Equals - Literal",
+     "rule": "primitiveLiteral",
+     "input": "'Huge'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.1 Equals - property path argument",
+     "rule": "firstMemberExpr",
+     "input": "Address/Model.AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.2 Not Equals",
+     "rule": "boolCommonExpr",
+     "input": "Name ne 'Milk'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.2 Not Equals",
+     "rule": "boolCommonExpr",
+     "input": "true ne false",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.4 Greater Than or Equal",
+     "rule": "boolCommonExpr",
+     "input": "Name ge 'Milk'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.5 Less Than",
+     "rule": "boolCommonExpr",
+     "input": "Name lt 'Milk'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.7 Logical And",
+     "rule": "boolCommonExpr",
+     "input": "true and false",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.12 Logical Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Name eq 'Milk'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.12 Logical Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Supplier/Name eq 'Milk'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.12 Logical Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Name Eq 'Milk' OR Price Lt 2.55",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.12 Logical Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "not endswith(Name,'ilk')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.12 Logical Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Name in ('Milk', 'Cheese')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.1.12 Logical Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Name in [\"Milk\", \"Cheese\"]",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.1 Addition",
+     "rule": "commonExpr",
+     "input": "(Price add 2.45) mod 2",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.4 Multiplication",
+     "rule": "commonExpr",
+     "input": "Price mul 2",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.5 Division",
+     "rule": "commonExpr",
+     "input": "Price div 2",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.5 Division",
+     "rule": "commonExpr",
+     "input": "Price divby 2",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.6 Modulo",
+     "rule": "commonExpr",
+     "input": "Price mod 5",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.7 Arithmetic Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Price sub 0.55 eq 2.00",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.2.7 Arithmetic Operator Examples",
+     "rule": "boolCommonExpr",
+     "input": "Price div 2.55 eq 1",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.3 Parenthesis",
+     "rule": "commonExpr",
+     "input": "(true)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.3 Parenthesis",
+     "rule": "boolCommonExpr",
+     "input": "(false)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.1 concat",
+     "rule": "commonExpr",
+     "input": "concat(CompanyName, Name)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.1 concat",
+     "rule": "commonExpr",
+     "input": "concat(concat(Street,'-'),City)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.2 contains",
+     "rule": "boolCommonExpr",
+     "input": "contains(Names,[\"Fred\",\"George\"])",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.5 length",
+     "rule": "boolCommonExpr",
+     "input": "length([\"Fred\",\"George\",\"Ron\"]) eq 3",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.6 startswith",
+     "rule": "boolCommonExpr",
+     "input": "startswith(CompanyName,'Futterkiste')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.6 startswith",
+     "rule": "boolCommonExpr",
+     "input": "startswith(Supplier/Name,'Futterkiste')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.6 startswith",
+     "rule": "boolCommonExpr",
+     "input": "startswith([\"Fred\",\"George\",\"Ron\"],[\"Fred\",\"George\"])",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.7 substring",
+     "rule": "commonExpr",
+     "input": "substring(CompanyName, 5)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.5.7 substring with length",
+     "rule": "commonExpr",
+     "input": "substring(CompanyName,5,2)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.6.1 hassubset",
+     "rule": "boolCommonExpr",
+     "input": "hassubset(Names,[\"Milk\", \"Cheese\"])",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.6.1 hassubset",
+     "rule": "boolCommonExpr",
+     "input": "hassubset([\"Milk\", \"Cheese\"],Names)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.7.2 tolower",
+     "rule": "commonExpr",
+     "input": "tolower(CompanyName)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.1",
+     "rule": "commonExpr",
+     "input": "date(LifeTime)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.3",
+     "rule": "commonExpr",
+     "input": "fractionalseconds(LifeTime)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.4",
+     "rule": "commonExpr",
+     "input": "hour(BirthDate)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.5 - non-canonical percent-encoding",
+     "rule": "commonExpr",
+     "input": "maxdatetime%28%20%29",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.6",
+     "rule": "commonExpr",
+     "input": "mindatetime()",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.6 - non-canonical percent-encoding",
+     "rule": "commonExpr",
+     "input": "mindatetime%28%20%29",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.8",
+     "rule": "commonExpr",
+     "input": "month(BirthDate)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.9",
+     "rule": "commonExpr",
+     "input": "now()",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.10",
+     "rule": "commonExpr",
+     "input": "second(BirthDate)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.11",
+     "rule": "commonExpr",
+     "input": "time(ReleaseDate)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.12 - totaloffsetminutes",
+     "rule": "commonExpr",
+     "input": "totaloffsetminutes(ReleaseDate)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.8.13",
+     "rule": "commonExpr",
+     "input": "totalseconds(LifeTime)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.9.1",
+     "rule": "commonExpr",
+     "input": "ceiling(Price)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.9.2",
+     "rule": "commonExpr",
+     "input": "floor(Price)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.1 cast(1), no nanmespace",
+     "rule": "commonExpr",
+     "input": "cast(Customer)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.1 cast(2)",
+     "rule": "commonExpr",
+     "input": "cast(Category,Model.Customer)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.1 cast(2), no namespace",
+     "rule": "commonExpr",
+     "input": "cast(Category,Customer)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.1 cast(3)",
+     "rule": "commonExpr",
+     "input": "cast(Category,Edm.Boolean)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.2 isof(1)",
+     "rule": "isofExpr",
+     "input": "isof(Model.Customer)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.2 isof(1), no namespace",
+     "rule": "isofExpr",
+     "input": "isof(Customer)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.10.2 isof(2)",
+     "rule": "isofExpr",
+     "input": "isof(Category,Model.Customer)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.11.1 geo.distance",
+     "rule": "commonExpr",
+     "input": "geo.distance(Supplier/Location,Product/Location)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.11.3 geo.intersects",
+     "rule": "boolCommonExpr",
+     "input": "geo.intersects(Supplier/SalesArea,Product/Location)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.11.3 geo.length",
+     "rule": "commonExpr",
+     "input": "geo.length(Line)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.11.3 geo.length",
+     "rule": "commonExpr",
+     "input": "geo.length(geography'SRID=0;LineString(142.1 64.1,3.14 2.78)')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13 Lambda Operators",
+     "rule": "firstMemberExpr",
+     "input": "lambda/Completed",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13 Lambda Operators",
+     "rule": "boolCommonExpr",
+     "input": "lambda/Name eq $it/Name",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13.1 any()",
+     "rule": "anyExpr",
+     "input": "any(lambda:true)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13.1 any()",
+     "rule": "anyExpr",
+     "input": "any( lambda : true )",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13.1 any()",
+     "rule": "commonExpr",
+     "input": "Products/any(lambda:true)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13.1 any() - requires a path prefix",
+     "rule": "boolCommonExpr",
+     "input": "any()",
+     "failAt": 3
+    },
+    {
+     "name": "5.1.1.13.2 all()",
+     "rule": "boolCommonExpr",
+     "input": "Products/all(lambda:true)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.13.2 all() - must contain a lambda expression",
+     "rule": "boolCommonExpr",
+     "input": "Products/all()",
+     "failAt": 14
+    },
+    {
+     "name": "5.1.1.13.2 all()",
+     "rule": "commonExpr",
+     "input": "Products/all(lambda:true)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.1 primitive literal",
+     "rule": "filter",
+     "input": "$filter=ReleaseDate gt 2013-05-24",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 simple array",
+     "rule": "commonExpr",
+     "input": "FirstName in [\"Miller\",\"Smith\"]",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 array with single-quoted OData strings",
+     "rule": "commonExpr",
+     "input": "FirstName in [\"Miller\",'Smith']",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 empty array",
+     "rule": "commonExpr",
+     "input": "FirstName in []",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 array in array of arrays",
+     "rule": "boolCommonExpr",
+     "input": "[\"Joe\",\"Smith\"] in [[\"John\",\"Doe\"],[\"Jane\",\"Smith\"]]",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 comparing arrays",
+     "rule": "boolCommonExpr",
+     "input": "[\"Milk\", \"Cheese\"] eq [\"Oranges\", \"Carrots\", \"Ginger\"]",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 array of property names",
+     "rule": "commonExpr",
+     "input": "[FirstName,LastName]",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 empty object",
+     "rule": "commonExpr",
+     "input": "{}",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.2 object with concrete values",
+     "rule": "commonExpr",
+     "input": "{\"FirstName\":\"John\",\"LastName\":\"Doe\",\"Sizes\":[\"Large\",\"Small\"]}",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.4 $it",
+     "rule": "filter",
+     "input": "$filter=endswith($it,'.com')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.4 $it with alias for entity reference",
+     "rule": "queryOptions",
+     "input": "$filter=$it eq @ref&@ref={\"@odata.id\":\"http://host/service/ZqV5t\"}",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.4 $it with entity reference",
+     "rule": "queryOptions",
+     "input": "$filter=$it eq {\"@odata.id\":\"http://host/service/ZqV5t\"}",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.5 $root",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$filter=LastName eq $root/Employees('A1245')/LastName",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.5 $root with function import",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$filter=City eq $root/TheMostPopularAddress()/City",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.5 $root in array expression",
+     "rule": "odataRelativeUri",
+     "input": "ProductsOrderedBy(Customers=@c)?@c=[$root/Customers('ALFKI'),$root/Customers('BLAUS')]",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.5 $root with entity set",
+     "rule": "commonExpr",
+     "input": "$root/SalesOrganizations",
+     "failAt": null
+    },
+    {
+     "name": "$root with unbound function call",
+     "rule": "odataRelativeUri",
+     "input": "Suppliers?$filter=Special.MostPopularCategory(What=$root/Sales,Where=ZipCode) eq 'Food'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.6 $this",
+     "rule": "odataRelativeUri",
+     "input": "Customers?$select=EmailAddresses($filter=endswith($this,'.com'))",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.14.6 $this",
+     "rule": "odataRelativeUri",
+     "input": "Customers?$select=Addresses($filter=endswith($this/Street,'gasse'))",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.15 Path expressions - key access after set navigation",
+     "rule": "commonExpr",
+     "input": "Items(1)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values",
+     "rule": "filter",
+     "input": "$filter=Price/@Measures.Currency eq 'EUR'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values, no namespace",
+     "rule": "filter",
+     "input": "$filter=Price/@Currency eq 'EUR'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values",
+     "rule": "orderBy",
+     "input": "$orderby=Price/@Measures.Currency",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values with qualifier, no namespace",
+     "rule": "filter",
+     "input": "$filter=Price/@Currency%23Reporting eq 'EUR'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values",
+     "rule": "filter",
+     "input": "$filter=@Core.Messages/any(m:m/severity eq 'error')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values",
+     "rule": "compute",
+     "input": "$compute=@Core.Messages as CoreMessages",
+     "failAt": null
+    },
+    {
+     "name": "5.1.1.16 Annotation Values",
+     "rule": "filter",
+     "input": "$filter=@Messages/any(m:m/severity eq 'error')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - single navigation property",
+     "rule": "expand",
+     "input": "$expand=Items",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - single navigation property",
+     "rule": "expand",
+     "input": "$expand=Items/$ref",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - multiple navigation properties",
+     "rule": "expand",
+     "input": "$expand=Customer/$ref,Items",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - multiple navigation properties, nested - no $ prefix",
+     "rule": "expand",
+     "input": "expand=Customer,Items(expand=Product)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - recursive expansion",
+     "rule": "expand",
+     "input": "$expand=Customer($levels=4)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - multiple navigation properties, nested",
+     "rule": "expand",
+     "input": "$expand=Customer,Items($expand=Product/$ref)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - no $level after $ref",
+     "rule": "expand",
+     "input": "$expand=Customer/$ref($levels=4)",
+     "failAt": 22
+    },
+    {
+     "name": "5.1.2 Expand - no $expand after $ref",
+     "rule": "expand",
+     "input": "$expand=Customer,Items/$ref($expand=Product)",
+     "failAt": 28
+    },
+    {
+     "name": "5.1.2 Expand - $count",
+     "rule": "expand",
+     "input": "$expand=Items($count=true)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - $count",
+     "rule": "expand",
+     "input": "$expand=Items/$count",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - $count - no $ prefix for query options, still required for path segment",
+     "rule": "expand",
+     "input": "expand=Items/$count(filter=Name eq 'Hugo')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - $count",
+     "rule": "expand",
+     "input": "$expand=Items/$count($search=Hugo)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - $count",
+     "rule": "expand",
+     "input": "expand=Items/$count(search=Hugo)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - no $count after $count",
+     "rule": "expand",
+     "input": "$expand=Items/$count($count=true)",
+     "failAt": 21
+    },
+    {
+     "name": "5.1.2 Expand - multiple nested options",
+     "rule": "expand",
+     "input": "$expand=Items($select=Quantity;$expand=Product($select=Name,Price);@c=15)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - navigation property in complex type",
+     "rule": "expand",
+     "input": "$expand=Address/Country",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - navigation property in collection of complex type",
+     "rule": "expand",
+     "input": "$expand=Addresses/Country",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - levels",
+     "rule": "expand",
+     "input": "$expand=Category($levels=4),Category($levels=max)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - levels without leading zeroes",
+     "rule": "expand",
+     "input": "$expand=Category($levels=04)",
+     "failAt": 25
+    },
+    {
+     "name": "5.1.2 Expand - star on complex path",
+     "rule": "expand",
+     "input": "$expand=Address/*,Address/Address/*,Addresses/*,Address/Model.AddressWithLocation/*,Model.VipCustomer/Address/*",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - star on complex path with $ref and $levels",
+     "rule": "expand",
+     "input": "$expand=Address/*/$ref,Address/*($levels=max)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - stream property",
+     "rule": "expand",
+     "input": "$expand=$value,Thumbnail",
+     "failAt": null
+    },
+    {
+     "name": "5.1.2 Expand - annotation",
+     "rule": "expand",
+     "input": "$expand=@Namespace.EntityTerm",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - simple",
+     "rule": "select",
+     "input": "$select=Rating,ReleaseDate",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - $ is optional",
+     "rule": "select",
+     "input": "select=Rating,ReleaseDate",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - with property of complex property",
+     "rule": "select",
+     "input": "$select=Address/Street",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - with property of complex property",
+     "rule": "select",
+     "input": "$select=Address/Country",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - with cast",
+     "rule": "select",
+     "input": "$select=Address/Model.AddressWithLocation",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - with cast and property of complex property",
+     "rule": "select",
+     "input": "$select=Address/Model.AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - with cast and property of complex property, no namespace",
+     "rule": "select",
+     "input": "$select=Address/AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select on complex resource - with cast and property of sub-type",
+     "rule": "select",
+     "input": "$select=Model.AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select on complex resource - with cast and property of sub-type, no namespace",
+     "rule": "select",
+     "input": "$select=AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - with expand",
+     "rule": "queryOptions",
+     "input": "$expand=Category($select=Name)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - qualifiedEntityTypeName",
+     "rule": "select",
+     "input": "$select=Model.PreferredSupplier/Name",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - actions by namespace",
+     "rule": "select",
+     "input": "$select=Model.ActionName,Model.MostPopularName,Model.*",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - actions and functions with signature",
+     "rule": "select",
+     "input": "$select=Model.ActionName,Model.MostPopularName(Location,Kind)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - tricky",
+     "rule": "select",
+     "input": "$select=Namespace.PreferredSupplier/AccountRepresentative,Address/Street,Address/Namespace.AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - tricky, no namespace",
+     "rule": "select",
+     "input": "$select=PreferredSupplier/AccountRepresentative,Address/Street,Address/AddressWithLocation/Location",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - nested select",
+     "rule": "select",
+     "input": "$select=Address($select=Street,City,Namespace.AddressWithLocation/Location)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - annotations",
+     "rule": "select",
+     "input": "$select=Address/@Core.Messages($top=5)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.3 Select - annotations",
+     "rule": "select",
+     "input": "$select=@Measures.Currency,@Core.MayImplement($top=2)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.4 OrderBy - $ is optional",
+     "rule": "orderby",
+     "input": "OrderBy=Name",
+     "failAt": null
+    },
+    {
+     "name": "5.1.4 OrderBy asc",
+     "rule": "orderby",
+     "input": "$orderby=Name\tasc",
+     "failAt": null
+    },
+    {
+     "name": "5.1.4 OrderBy mixed",
+     "rule": "orderby",
+     "input": "$orderby=Name asc,Rating,ReleaseDate desc",
+     "failAt": null
+    },
+    {
+     "name": "5.1.6 Inlinecount",
+     "rule": "queryOptions",
+     "input": "$count=true",
+     "failAt": null
+    },
+    {
+     "name": "5.1.6 Inlinecount",
+     "rule": "queryOptions",
+     "input": "$count=false",
+     "failAt": null
+    },
+    {
+     "name": "5.1.6 Inlinecount",
+     "rule": "queryOptions",
+     "input": "$count",
+     "failAt": 6
+    },
+    {
+     "name": "5.1.7 Search - simple term",
+     "rule": "queryOptions",
+     "input": "$search=1984",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with dot",
+     "rule": "queryOptions",
+     "input": "$search=3.14",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with dash",
+     "rule": "queryOptions",
+     "input": "$search=brand-new",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with underscore",
+     "rule": "queryOptions",
+     "input": "$search=__FILE__",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with dollar",
+     "rule": "queryOptions",
+     "input": "$search=$search",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with slash",
+     "rule": "queryOptions",
+     "input": "$search=08/15",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with unencoded hash",
+     "rule": "queryOptions",
+     "input": "$search=#1",
+     "failAt": 8
+    },
+    {
+     "name": "5.1.7 Search - simple term with unencoded ampersand",
+     "rule": "queryOptions",
+     "input": "$search=more&more",
+     "failAt": 17
+    },
+    {
+     "name": "5.1.7 Search - simple term with percent-encoded ampersand",
+     "rule": "queryOptions",
+     "input": "$search=more%26more",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple term with unencoded semicolon",
+     "rule": "queryOptions",
+     "input": "$search=a;b",
+     "failAt": 9
+    },
+    {
+     "name": "5.1.7 Search - simple term with percent-encoded semicolon",
+     "rule": "queryOptions",
+     "input": "$search=a%3Bb",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - AND is a word here, not an operator",
+     "rule": "queryOptions",
+     "input": "$search=AND",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - OR is a word here, not an operator",
+     "rule": "queryOptions",
+     "input": "$search=OR",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - NOT is a word here, not an operator",
+     "rule": "queryOptions",
+     "input": "$search=NOT",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - NOT is an operator here, search for items that do not match blue",
+     "rule": "queryOptions",
+     "input": "$search=NOT blue",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - NOT is an operator here, search for items that do not match blue",
+     "rule": "queryOptions",
+     "input": "$search=NOT (blue green)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - the first NOT is an operator, the second a word, search for items that do not match NOT",
+     "rule": "queryOptions",
+     "input": "$search=NOT NOT",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - AND and OR are words here, search for items that match both AND and OR",
+     "rule": "queryOptions",
+     "input": "$search=AND OR",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - AND and OR are words here, search for items that match both AND and OR",
+     "rule": "queryOptions",
+     "input": "$search=OR AND",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - AND and NOT are words here, search for items that match AND or NOT",
+     "rule": "queryOptions",
+     "input": "$search=AND OR NOT",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - $ is optional",
+     "rule": "queryOptions",
+     "input": "search=blue",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - simple phrase",
+     "rule": "queryOptions",
+     "input": "$search=\"blue%20green\"",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - phrase with unbalanced double-quotes",
+     "rule": "search",
+     "input": "$search=\"blue",
+     "failAt": 13
+    },
+    {
+     "name": "5.1.7 Search - phrase with unbalanced double-quotes",
+     "rule": "search",
+     "input": "$search=%22blue",
+     "failAt": 15
+    },
+    {
+     "name": "5.1.7 Search - phrase with unbalanced double-quotes - still ok",
+     "rule": "queryOptions",
+     "input": "$search='\"blue\" \"green'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - phrase with double-quote without whitespace",
+     "rule": "searchExpr",
+     "input": "\"blue%22green",
+     "failAt": 8
+    },
+    {
+     "name": "5.1.7 Search - AND",
+     "rule": "queryOptions",
+     "input": "$search=blue AND green",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - NOT",
+     "rule": "queryOptions",
+     "input": "$search=blue NOT green",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - only NOT",
+     "rule": "queryOptions",
+     "input": "$search=NOT blue",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - multiple",
+     "rule": "queryOptions",
+     "input": "$search=foo AND bar OR foo AND baz OR that AND bar OR that AND baz",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - grouping",
+     "rule": "queryOptions",
+     "input": "$search=foo AND (bar OR baz)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - grouping",
+     "rule": "queryOptions",
+     "input": "$search=(foo AND bar) OR baz",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - grouping",
+     "rule": "queryOptions",
+     "input": "$search=(NOT foo) OR baz",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - grouping",
+     "rule": "queryOptions",
+     "input": "$search=(NOT foo)",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - UTF-8 characters: Greek Capital Letter Delta (Δ)",
+     "rule": "queryOptions",
+     "input": "$search=%CE%94",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - incomplete expressions",
+     "rule": "queryOptions",
+     "input": "$search='\"bl'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - incomplete expressions",
+     "rule": "queryOptions",
+     "input": "$search='\"blue%20p'",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - incomplete expressions",
+     "rule": "queryOptions",
+     "input": "$search='('",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - nested $search must not contain unbalanced parentheses unless single-quoted",
+     "rule": "queryOptions",
+     "input": "$expand=Manager($search='gr(een')",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - on entity set",
+     "rule": "odataUri",
+     "input": "http://serviceRoot/Products?$search=blue",
+     "failAt": null
+    },
+    {
+     "name": "5.1.7 Search - on service",
+     "rule": "odataUri",
+     "input": "http://serviceRoot/$all?$search=blue",
+     "failAt": null
+    },
+    {
+     "name": "5.1.8 Format",
+     "rule": "queryOptions",
+     "input": "$format=json&$Format=atom&$format=xml&$format=text/html",
+     "failAt": null
+    },
+    {
+     "name": "5.1.8 Format - value is case-insensitive",
+     "rule": "queryOptions",
+     "input": "$format=JSON&$format=Atom&$format=XML&$format=text/html",
+     "failAt": null
+    },
+    {
+     "name": "5.1.9 Index - $ is optional",
+     "rule": "queryOptions",
+     "input": "index=42",
+     "failAt": null
+    },
+    {
+     "name": "5.1.9 Index",
+     "rule": "queryOptions",
+     "input": "$index=fortytwo",
+     "failAt": 7
+    },
+    {
+     "name": "5.1.10 Compute - $ is optional",
+     "rule": "queryOptions",
+     "input": "compute=Amount mul Product/TaxRate as Tax",
+     "failAt": null
+    },
+    {
+     "name": "5.1.10 Compute - many",
+     "rule": "queryOptions",
+     "input": "$compute=Amount mul Product/TaxRate as Tax,day(Time/Date) as WeekDay",
+     "failAt": null
+    },
+    {
+     "name": "5.1.10 Compute - within $expand",
+     "rule": "queryOptions",
+     "input": "$expand=Sales($compute=Amount mul Product/TaxRate as Tax)",
+     "failAt": null
+    },
+    {
+     "name": "Delta Link",
+     "rule": "deltatoken",
+     "input": "$deltatoken=A@Lot_Has:Changed?=Here!",
+     "failAt": null
+    },
+    {
+     "name": "Next Link",
+     "rule": "skiptoken",
+     "input": "$skiptoken=Start@Next_Chunk:From?=Here!",
+     "failAt": null
+    },
+    {
+     "name": "Next Link: no Ampersand",
+     "rule": "skiptoken",
+     "input": "$skiptoken=Not&this",
+     "failAt": 14
+    },
+    {
+     "name": "5.2 Custom Query Option",
+     "rule": "queryOptions",
+     "input": "find=O%27Neil&!special",
+     "failAt": null
+    },
+    {
+     "name": "5.3 Parameter Aliases",
+     "rule": "queryOptions",
+     "input": "$filter=contains(Title,@word)&@word='Black'",
+     "failAt": null
+    },
+    {
+     "name": "5.3 Parameter Aliases",
+     "rule": "queryOptions",
+     "input": "$filter=Title eq @title&@title='Wizard%20of%20Oz'",
+     "failAt": null
+    },
+    {
+     "name": "5.3 Parameter Aliases",
+     "rule": "odataRelativeUri",
+     "input": "Products/Model.WithIngredients(Ingredients=@i)?@i=[\"Carrots\",\"Ginger\",\"Oranges\"]",
+     "failAt": null
+    },
+    {
+     "name": "5.3 Parameter Aliases",
+     "rule": "odataRelativeUri",
+     "input": "Categories?$expand=Products(@foo=$this;$filter=@foo/Price gt 3)",
+     "failAt": null
+    },
+    {
+     "name": "5.3 Parameter Aliases",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$expand=Manager(@m=$this;$expand=DirectReports($filter=@m/FirstName eq FirstName))",
+     "failAt": null
+    },
+    {
+     "name": "function with complex parameter - no properties",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByComplex(complex=@c)?@c={}",
+     "failAt": null
+    },
+    {
+     "name": "function with complex parameter - one property",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByComplex(complex=@c)?@c={\"Name\":\"Value\"}",
+     "failAt": null
+    },
+    {
+     "name": "function with complex parameter - one property",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByComplex(complex=@c)?@c={\"@odata.type\":\"Model.Customer\",\"Name\":\"Value\"}",
+     "failAt": null
+    },
+    {
+     "name": "function with complex parameter - three properties",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByComplex(complex=@c)?@c={\"Name\":false,\"Price\":3.14e0,\"Rating\":null}",
+     "failAt": null
+    },
+    {
+     "name": "function with complex parameter - complex and collection properties",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByComplex(complex=@c)?@c={\"Names\":[\"Fred\",\"George\"],\"Address\":{\"Street\":\"MyWay\"}}",
+     "failAt": null
+    },
+    {
+     "name": "function with rootExpr - single navigation",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCustomer(customer=@c)?@c=$root/Customers(1)/Model.VipCustomer/AccountRepresentative",
+     "failAt": null
+    },
+    {
+     "name": "function with rootExpr - array",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCustomer(customer=@c)?@c=[$root/Customers(1),$root/Customers(2)]",
+     "failAt": null
+    },
+    {
+     "name": "function with rootExpr - complex with collection navigation",
+     "rule": "odataRelativeUri",
+     "input": "ProductsByCustomer(customer=@c)?@c={\"Orders\":[$root/Orders(1)]}",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration literal in URI - multiple flag values",
+     "rule": "enumLiteral",
+     "input": "Sales.Pattern'Solid,Yellow'",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration literal in URI - multiple flag values",
+     "rule": "enumLiteral",
+     "input": "Sales.Pattern'Solid%2CYellow,%2B42'",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration literal in URI - multiple flag values without prefix",
+     "rule": "enumLiteral",
+     "input": "'Solid,Yellow,-42'",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration literal - in filter without prefix",
+     "rule": "filter",
+     "input": "$filter=style eq 'Yellow'",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration literal - in filter with has",
+     "rule": "filter",
+     "input": "$filter=style has Sales.Pattern'Yellow'",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration literal - undefined value as numeric constant",
+     "rule": "odataRelativeUri",
+     "input": "Products?$filter=style eq cast(eyeColor,Sales.Pattern)",
+     "failAt": null
+    },
+    {
+     "name": "Enumeration value - no percent-encoding",
+     "rule": "enumValue",
+     "input": "Solid%2CYellow",
+     "failAt": 5
+    },
+    {
+     "name": "Enumeration value - no percent-encoding",
+     "rule": "enumValue",
+     "input": "%2B42",
+     "failAt": 0
+    },
+    {
+     "name": "GeographyLineString",
+     "rule": "geographyLineString",
+     "input": "geography'SRID=0;LineString(142.1 64.1,3.14 2.78)'",
+     "failAt": null
+    },
+    {
+     "name": "GeographyMultiLineString",
+     "rule": "geographyMultiLineString",
+     "input": "geography'SRID=0;MultiLineString((142.1 64.1,3.14 2.78),(142.1 64.1,3.14 2.78))'",
+     "failAt": null
+    },
+    {
+     "name": "GeographyMultiPoint",
+     "rule": "geographyMultiPoint",
+     "input": "geography'SRID=0;MultiPoint()'",
+     "failAt": null
+    },
+    {
+     "name": "GeographyMultiPolygon",
+     "rule": "geographyMultiPolygon",
+     "input": "geography'SRID=0;MultiPolygon(((1 1,1 1),(1 1,2 2,3 3,1 1)))'",
+     "failAt": null
+    },
+    {
+     "name": "GeographyPoint with elevation",
+     "rule": "geographyPoint",
+     "input": "geography'SRID=0;Point(142.1 64.1 10.0)'",
+     "failAt": null
+    },
+    {
+     "name": "GeographyPoint with elevation and measure",
+     "rule": "geographyPoint",
+     "input": "geography'SRID=0;Point(142.1 64.1 10.0 -3.14)'",
+     "failAt": null
+    },
+    {
+     "name": "GeometryMultiLineString",
+     "rule": "geometryMultiLineString",
+     "input": "geometry'SRID=0;MultiLineString((142.1 64.1,3.14 2.78),(142.1 64.1,3.14 2.78))'",
+     "failAt": null
+    },
+    {
+     "name": "GeometryMultiPoint",
+     "rule": "geometryMultiPoint",
+     "input": "geometry'SRID=0;MultiPoint((142.1 64.1),(1 2))'",
+     "failAt": null
+    },
+    {
+     "name": "GeometryMultiPolygon",
+     "rule": "geometryMultiPolygon",
+     "input": "geometry'SRID=0;MultiPolygon(((1 1,1 1),(1 1,2 2,3 3,1 1)))'",
+     "failAt": null
+    },
+    {
+     "name": "GeometryPolygon",
+     "rule": "geometryPolygon",
+     "input": "geometry'SRID=0;Polygon((1 1,1 1),(1 1,2 2,3 3,1 1))'",
+     "failAt": null
+    },
+    {
+     "name": "$filter with geometry",
+     "rule": "filter",
+     "input": "$filter=geo.intersects(geometry'SRID=0;Point(142.1 64.1)',geometry'SRID=0;Polygon((1 1,1 1),(1 1,2 2,3 3,1 1))')",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr",
+     "rule": "commonExpr",
+     "input": "Model.Available()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - directly call function",
+     "rule": "commonExpr",
+     "input": "Model.MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - composed functions, no namespace",
+     "rule": "commonExpr",
+     "input": "Products/BestProduct()/MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singleNavigation",
+     "rule": "commonExpr",
+     "input": "Products/Model.BestProduct()/Model.BestSellingProduct/Name",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singleNavigation",
+     "rule": "commonExpr",
+     "input": "Products/Model.BestProduct()/Address",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singleNavigation",
+     "rule": "commonExpr",
+     "input": "Products/Model.BestProduct()/Address/Street",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singleNavigation",
+     "rule": "commonExpr",
+     "input": "Products/Model.BestProduct()/Addresses/Model.MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - stream property",
+     "rule": "commonExpr",
+     "input": "Products/Model.BestProduct()/Thumbnail",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singleNavigation with any",
+     "rule": "commonExpr",
+     "input": "Products/Model.BestProduct()/EmailAddresses/any()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - collectionNavigation",
+     "rule": "commonExpr",
+     "input": "Products/Model.ProductsByColor(color='green')/Model.MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - collectionNavigation",
+     "rule": "commonExpr",
+     "input": "Products/Model.ProductsByColor(color='green')/Model.BestSellingProduct/Model.MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - collectionNavigation with all",
+     "rule": "commonExpr",
+     "input": "Products/Model.ProductsByColor()/all(lambda:true)",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - complexPath",
+     "rule": "commonExpr",
+     "input": "Items/Model.MostPopularAddress()/Street",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - complexPath",
+     "rule": "commonExpr",
+     "input": "Items/Model.MostPopularAddress()/Address",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - complexPath",
+     "rule": "commonExpr",
+     "input": "Items/Model.MostPopularAddress()/Address/Model.Available()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - collectionPath",
+     "rule": "commonExpr",
+     "input": "Items/Model.MostPopularAddresses()/$count",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - collectionPath",
+     "rule": "commonExpr",
+     "input": "Items/Model.MostPopularNames()/$count",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singlePath",
+     "rule": "commonExpr",
+     "input": "Items/Model.MostPopularName()/Model.MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - singlePath, no namespace",
+     "rule": "commonExpr",
+     "input": "Items/MostPopularName()/MostPopularName()",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - collection parameter in JSON with whitespace",
+     "rule": "commonExpr",
+     "input": "Products/Model.ProductsByColor(colors=%5B%20\"red\",%20\"green\"%20,\"blue\"%20%5D)",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - complex JSON parameter with whitespace",
+     "rule": "commonExpr",
+     "input": "Model.Available(complex={ \"Name\" : \"double quote (\\\") in value\" })",
+     "failAt": null
+    },
+    {
+     "name": "Functions in commonExpr - complex JSON parameter with whitespace",
+     "rule": "commonExpr",
+     "input": "Model.Available(complex=%7B %22Name%22 : \"double%20quote (%5C%22) in value\" %7D)",
+     "failAt": null
+    },
+    {
+     "name": "in operator with list of primitives",
+     "rule": "commonExpr",
+     "input": "FirstName in ('Miller','Smith')",
+     "failAt": null
+    },
+    {
+     "name": "lists can only contain primitive literals",
+     "rule": "commonExpr",
+     "input": "FirstName in (FirstName,LastName)",
+     "failAt": 23
+    },
+    {
+     "name": "right operand is not a list, it's a complicated way of writing FirstName",
+     "rule": "commonExpr",
+     "input": "FirstName in (FirstName)",
+     "failAt": null
+    },
+    {
+     "name": "in operator with empty literal list",
+     "rule": "commonExpr",
+     "input": "FirstName in ()",
+     "failAt": null
+    },
+    {
+     "name": "common expression cannot be empty",
+     "rule": "commonExpr",
+     "input": "",
+     "failAt": 0
+    },
+    {
+     "name": "lists only allowed right of in operator",
+     "rule": "commonExpr",
+     "input": "EmailAddresses eq ('Miller','Smith')",
+     "failAt": 27
+    },
+    {
+     "name": "Functions in filter - expression as parameter",
+     "rule": "queryOptions",
+     "input": "$filter=Model.PhoneticallySimilar(Number=5 add 3)",
+     "failAt": null
+    },
+    {
+     "name": "Functions in filter - $it as prefix",
+     "rule": "queryOptions",
+     "input": "$filter=$it/Model.PhoneticallySimilar(Number=5 add 3)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set",
+     "rule": "odataUri",
+     "input": "http://host/service/$metadata#Customers",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select",
+     "rule": "context",
+     "input": "#Customers(Address/Street,Orders)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select",
+     "rule": "context",
+     "input": "#Customers(Address/Country)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select and type-cast, qualifier is required",
+     "rule": "context",
+     "input": "#Customers(Address/AddressWithLocation,Orders)",
+     "failAt": 38
+    },
+    {
+     "name": "Context URL - Entity set with $select",
+     "rule": "context",
+     "input": "#Customers/Model.VipCustomer(Orders(ID))",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select and type cast",
+     "rule": "context",
+     "input": "#Customers(Name,Address/Country,Model.VipCustomer/Rating)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select and $expand with nested select",
+     "rule": "context",
+     "input": "#Customers/Model.VipCustomer(Name,Address/Country(Code,Model.ActionName,Model.MostPopularAddress))",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select and $expand",
+     "rule": "context",
+     "input": "#Customers/Model.VipCustomer(Orders,Orders())",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity set with $select and $expand with nested select",
+     "rule": "context",
+     "input": "#Customers/Model.VipCustomer(Orders,Orders(ID,Items(Price)))",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity with $select and $expand with nested select",
+     "rule": "context",
+     "input": "#Customers/Model.VipCustomer(*,Orders(ID))/$entity",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - annotations in select - # must be cleartext, not percent-encoded",
+     "rule": "context",
+     "input": "#Employees(@Core.Messages/code,@Core.Messages/message,Title,DirectReports+(@Core.Messages%23second,FirstName,LastName))",
+     "failAt": 89
+    },
+    {
+     "name": "Context URL - annotations in expand",
+     "rule": "context",
+     "input": "#Employees(@Namespace.EntityTerm(FirstName,LastName))",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity",
+     "rule": "context",
+     "input": "#Customers/$entity",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Singleton",
+     "rule": "context",
+     "input": "#SingletonEntity",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Singleton with containment",
+     "rule": "context",
+     "input": "#SingletonEntity/Orders",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Singleton with containment",
+     "rule": "context",
+     "input": "#SingletonEntity/Orders(3)/Items",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - containment",
+     "rule": "context",
+     "input": "#Customers('ALFKI')/Orders/$entity",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - containment - multi-level with $select",
+     "rule": "context",
+     "input": "#Customers('ALFKI')/Orders(1)/Items(Product)/$entity",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - containment with type cast",
+     "rule": "context",
+     "input": "#Customers('ALFKI')/Model.VipCustomer/Address/Orders",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Singleton with $select",
+     "rule": "context",
+     "input": "#SingletonEntity(Address,Orders)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity with type cast",
+     "rule": "context",
+     "input": "#Customers/Model.VipCustomer/$entity",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Entity property value",
+     "rule": "context",
+     "input": "#Customers(1)/Addresses",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Individual value",
+     "rule": "context",
+     "input": "#Model.MonetaryAmount",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Individual collection value",
+     "rule": "context",
+     "input": "#Collection(Edm.String)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Reference collection",
+     "rule": "context",
+     "input": "#Collection($ref)",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Reference",
+     "rule": "context",
+     "input": "#$ref",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Delta",
+     "rule": "context",
+     "input": "#Customers/$delta",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Delta - link",
+     "rule": "context",
+     "input": "#Customers/$link",
+     "failAt": null
+    },
+    {
+     "name": "Context URL - Delta - deleted link",
+     "rule": "context",
+     "input": "#Orders/$deletedLink",
+     "failAt": null
+    },
+    {
+     "name": "Batch Request - request identifier",
+     "rule": "request-id",
+     "input": "group1",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-entityid",
+     "rule": "header",
+     "input": "odata-entityid: ralf:handl",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-entityid",
+     "rule": "header",
+     "input": "odata-entityID: empty-path:/",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-error",
+     "rule": "header",
+     "input": "OData-error: {\"code\":\"err123\",\"message\":\"Unsupported functionality\",\"target\":\"query\",\"details\":[{\"code\":\"fourtytwo\",\"target\":\"$search\",\"message\":\"$search query option not supported\"}]}",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-isolation",
+     "rule": "header",
+     "input": "odata-isolation:sNapShoT",
+     "failAt": null
+    },
+    {
+     "name": "Header - isolation",
+     "rule": "header",
+     "input": "isolation:sNapShoT",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-maxversion",
+     "rule": "header",
+     "input": "odata-maxversion: 4.0",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-maxversion next",
+     "rule": "header",
+     "input": "odata-maxversion: 4.01",
+     "failAt": null
+    },
+    {
+     "name": "Header - odata-maxversion",
+     "rule": "header",
+     "input": "odata-maxversion:06.2831852000",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - allow entity references and maximum page size",
+     "rule": "prefer",
+     "input": "Prefer: odata.allow-entityreferences,odata.maxpagesize=20",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - callback",
+     "rule": "preference",
+     "input": "odata.callback;url=\"please://call/me?back#here\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - callback",
+     "rule": "preference",
+     "input": "odata.callback;url=\"http://myserver/notfication/token/12345\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - callback",
+     "rule": "preference",
+     "input": "odata.callback;url=\"some:where\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - without prefix",
+     "rule": "preference",
+     "input": "callback;url=\"some:/where\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - continue on error with value true",
+     "rule": "preference",
+     "input": "odata.continue-on-error=true",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - continue on error with value true",
+     "rule": "preference",
+     "input": "continue-on-error=true",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - continue on error with value false",
+     "rule": "preference",
+     "input": "odata.continue-on-error=false",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - all",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"*\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - all with a given qualifier",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"*#qualified\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - none",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"-*\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - all in namespace",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"Namespace.*\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - all in namespace with given qualifier",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"Namespace.*#quali\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - namespace must be suffixed with .*",
+     "rule": "includeAnnotationsPreference",
+     "input": "odata.include-annotations=\"Namespace\"",
+     "failAt": 36
+    },
+    {
+     "name": "Preferences - include annotations - namespace must be suffixed with .*",
+     "rule": "includeAnnotationsPreference",
+     "input": "odata.include-annotations=\"Namespace.\"",
+     "failAt": 37
+    },
+    {
+     "name": "Preferences - include annotations - only a special term",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"Namespace.SomeTerm\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - only a special term",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"Namespace.SomeTerm#qual\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - only a special term",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"-Namespace.SomeTerm#qual\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - several",
+     "rule": "preference",
+     "input": "odata.include-annotations=\"Namespace.SomeTerm,Model.AnotherTerm,Namespace.*\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - include annotations - no prefix",
+     "rule": "preference",
+     "input": "include-annotations=\"*\"",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - maxpagesize - ok",
+     "rule": "preference",
+     "input": "odata.maxpagesize=50",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - maxpagesize - not zero",
+     "rule": "maxpagesizePreference",
+     "input": "odata.maxpagesize=0",
+     "failAt": 18
+    },
+    {
+     "name": "Preferences - maxpagesize - not negative",
+     "rule": "maxpagesizePreference",
+     "input": "odata.maxpagesize=-1",
+     "failAt": 18
+    },
+    {
+     "name": "Preferences - omit-values - defaults",
+     "rule": "preference",
+     "input": "omit-values=defaults",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - omit-values - nulls",
+     "rule": "preference",
+     "input": "omit-values=nulls",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - return minimal",
+     "rule": "preference",
+     "input": "return=minimal",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - track changes",
+     "rule": "preference",
+     "input": "odata.track-changes",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - wait",
+     "rule": "preference",
+     "input": "wait=0",
+     "failAt": null
+    },
+    {
+     "name": "Preferences - wait with bad whitespace",
+     "rule": "preference",
+     "input": "wait = 0",
+     "failAt": null
+    },
+    {
+     "name": "Schema Version - numeric",
+     "rule": "systemQueryOption",
+     "input": "$schemaversion=0001",
+     "failAt": null
+    },
+    {
+     "name": "Schema Version - alphanumeric",
+     "rule": "systemQueryOption",
+     "input": "schemaversion=second",
+     "failAt": null
+    },
+    {
+     "name": "Schema Version - semantic",
+     "rule": "systemQueryOption",
+     "input": "schemaversion=1.42.2",
+     "failAt": null
+    },
+    {
+     "name": "ODATA-633 hex pair bug",
+     "rule": "stringInUrl",
+     "input": "\"b%75g\"",
+     "failAt": null
+    }
+   ]
+  },
+  {
+   "file": "abnf/odata-aggregation-testcases.yaml",
+   "names": {
+    "action": [],
+    "actionImport": [],
+    "expressionAlias": [
+     "Actual",
+     "AmountExcl",
+     "AverageAmount",
+     "AveragePrice",
+     "AvgAmt",
+     "CountryPopulation",
+     "CustomerAmount",
+     "CustomerCountryAverage",
+     "CustomerYearAmount",
+     "CustomerIDs",
+     "DailyAverage",
+     "Detail",
+     "DistinctProducts",
+     "FilteredSales",
+     "FilteredSuppliers",
+     "FirstLetter",
+     "ItemAmount",
+     "MaxAmount",
+     "MinAmount",
+     "MinCurrency",
+     "MonthlyAverage",
+     "NumberOfLeaves",
+     "ProductNames",
+     "ProductIDs",
+     "Profit",
+     "Profits",
+     "RelativeAmount",
+     "RelativeOrderSize",
+     "RegionAmount",
+     "RevenueContribution",
+     "RevenueTrend",
+     "Sale",
+     "SalesCount",
+     "SomeCustomers",
+     "Stuff",
+     "PaperSalesCount",
+     "SalesOrgCount",
+     "Tax",
+     "Total",
+     "TotalAmount",
+     "TotalAmountExcl",
+     "TotalPlannedRevenue",
+     "TotalPopulation",
+     "TotalSales",
+     "WeightedAmount",
+     "WeekDay"
+    ],
+    "complexAnnotationInQuery": [
+     "@Core.GeometryFeature"
+    ],
+    "complexColProperty": [
+     "Details"
+    ],
+    "complexColFunction": [
+     "condense"
+    ],
+    "complexColFunctionImport": [],
+    "complexFunction": [],
+    "complexFunctionImport": [],
+    "complexProperty": [
+     "ShipTo"
+    ],
+    "complexTypeName": [],
+    "customAggregate": [
+     "Budget",
+     "Forecast"
+    ],
+    "entityAnnotationInQuery": [],
+    "entityColFunction": [
+     "TopCountAndBalance"
+    ],
+    "entityColFunctionImport": [],
+    "entityColNavigationProperty": [
+     "Items",
+     "Nodes",
+     "Orders",
+     "Products",
+     "ProductCategories",
+     "Profits",
+     "Sales",
+     "SalesPlan",
+     "Suppliers"
+    ],
+    "entityFunction": [
+     "TopProduct"
+    ],
+    "entityFunctionImport": [],
+    "entityNavigationProperty": [
+     "Category",
+     "Continent",
+     "Country",
+     "Currency",
+     "Customer",
+     "Product",
+     "Products_cj",
+     "ProductGroup",
+     "Sales_cj",
+     "SalesOrganization",
+     "Time",
+     "TotalSales"
+    ],
+    "entitySetName": [
+     "Categories",
+     "Customers",
+     "Products",
+     "Products_cj",
+     "ProductCategories",
+     "Sales",
+     "Sales_cj",
+     "SalesOrganizations",
+     "SalesOrgHierarchies",
+     "Time"
+    ],
+    "entityTypeName": [
+     "DigitalProduct"
+    ],
+    "enumerationMember": [],
+    "enumerationTypeName": [],
+    "keyPathLiteral": [],
+    "keyPropertyAlias": [],
+    "lambdaVariableExpr": [
+     "p",
+     "s"
+    ],
+    "namespacePart": [
+     "Aggregation",
+     "Core",
+     "Custom",
+     "Measures",
+     "Self"
+    ],
+    "primitiveAnnotationInQuery": [
+     "@Core.MediaType",
+     "@Measures.ISOCurrency"
+    ],
+    "primitiveColFunction": [],
+    "primitiveColFunctionImport": [],
+    "primitiveColProperty": [
+     "Discounts"
+    ],
+    "primitiveFunction": [
+     "isroot",
+     "isleaf",
+     "isancestor",
+     "issibling",
+     "isdescendant",
+     "rollupnode",
+     "Rating",
+     "sqrt",
+     "Weight"
+    ],
+    "primitiveFunctionImport": [],
+    "primitiveKeyProperty": [
+     "Code",
+     "Date",
+     "ID"
+    ],
+    "primitiveNonKeyProperty": [
+     "Amount",
+     "AmountExcl",
+     "City",
+     "Cost",
+     "CountryCode",
+     "CountryPopulation",
+     "CustomerAmount",
+     "CustomerYearAmount",
+     "FirstLetter",
+     "Region",
+     "Month",
+     "Name",
+     "PlannedRevenue",
+     "Population",
+     "Price",
+     "ProductID",
+     "Profit",
+     "Quantity",
+     "RegionAmount",
+     "Revenue",
+     "SalesArea",
+     "SalesCount",
+     "SalesNumber",
+     "Shipped",
+     "Status",
+     "Street",
+     "TaxRate",
+     "Total",
+     "WeightedAmount",
+     "Year"
+    ],
+    "streamProperty": [
+     "Image"
+    ],
+    "termName": [
+     "AnyStructure",
+     "ISOCurrency",
+     "GeometryFeature",
+     "MediaType"
+    ]
+   },
+   "cases": [
+    {
+     "name": "aggregate - no parameters",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate()",
+     "failAt": 17
+    },
+    {
+     "name": "aggregate - property with method as alias",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount with sum as Total)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - arithmetic expression with literals",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate((TaxRate sub 1) mul 'P1D' with average as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - forbidden arithmetic on collection",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Sales/Amount sub Sales/Cost with sum as TotalAmount)",
+     "failAt": 30
+    },
+    {
+     "name": "aggregate - functional expression on entity",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Custom.Rating(Article=Product) with average as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - alias - context URL",
+     "rule": "odataRelativeUri",
+     "input": "$metadata#Sales(Total)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - alias - context URL after concat",
+     "rule": "odataRelativeUri",
+     "input": "$metadata#Sales(@Core.AnyStructure)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - property requires method and alias",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount)",
+     "failAt": 23
+    },
+    {
+     "name": "aggregate - expression",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount mul Product/TaxRate with sum as Tax)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - no expression after path - this feature from CS02 has been removed",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Sales(Amount mul Product/TaxRate with sum as Tax))",
+     "failAt": 29
+    },
+    {
+     "name": "aggregate - alias - context URL",
+     "rule": "odataRelativeUri",
+     "input": "$metadata#Products(Sales(TaxRate))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - min",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount with max as MaxAmount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregation method",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Product/Name with Custom.concat as ProductNames)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregation method with only type cast",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Self.DigitalProduct with Custom.discount as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregation method with complex property",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Product/ShipTo with Custom.TSP as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - countdistinct",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Product/Name with countdistinct as DistinctProducts)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - countdistinct with navigation property",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Product with countdistinct as DistinctProducts)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - from",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount with sum from Time with average as DailyAverage)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - from twice",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount with sum from Time with average from Product/Name with max as DailyAverage)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - from requires as",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount with sum from Time with average)",
+     "failAt": 55
+    },
+    {
+     "name": "aggregate - property from requires with 1",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount with average from Time as DailyAverage)",
+     "failAt": 47
+    },
+    {
+     "name": "aggregate - property from requires with 2",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Amount from Time with average as DailyAverage)",
+     "failAt": 24
+    },
+    {
+     "name": "aggregate - custom aggregate reached via path",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Sales/Forecast)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregate reached via type cast",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Products/Self.DigitalProduct/Forecast)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregate reached via type cast only",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Self.DigitalProduct/Forecast)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregate and from",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Forecast from Time with average as DailyAverage)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregate and multiple from, missing alias",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Forecast from Time from Product/Name with average)",
+     "failAt": 66
+    },
+    {
+     "name": "aggregate - custom aggregate and multiple from with",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Forecast from Time with average from Product/Name with max as DailyAverage)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - $count",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate($count as SalesCount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - $count does not allow with",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate($count with sum as SalesCount)",
+     "failAt": 24
+    },
+    {
+     "name": "aggregate - $count with primitive property",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Discounts/$count as SalesCount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - $count with type cast",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Products/Self.DigitalProduct/$count as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - $count after single-valued property",
+     "rule": "queryOptions",
+     "input": "$apply=aggregate(Product/$count as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - topcount",
+     "rule": "queryOptions",
+     "input": "$apply=topcount(2,Amount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - topsum",
+     "rule": "queryOptions",
+     "input": "$apply=topsum(15,Amount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - toppercent",
+     "rule": "queryOptions",
+     "input": "$apply=toppercent(50,Amount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - bottomcount",
+     "rule": "queryOptions",
+     "input": "$apply=bottomcount(2,Amount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - bottomsum",
+     "rule": "queryOptions",
+     "input": "$apply=bottomsum(15,Amount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - bottompercent",
+     "rule": "queryOptions",
+     "input": "$apply=bottompercent(50,Amount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby distinct",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/Name,Amount))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby stream property",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/Image))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby complex property",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/ShipTo))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby annotations",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/Price/@Measures.ISOCurrency))",
+     "failAt": 29
+    },
+    {
+     "name": "aggregate - groupby no two consecutive primitive properties",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/Price/Quantity))",
+     "failAt": 29
+    },
+    {
+     "name": "aggregate - groupby final type cast",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/Self.DigitalProduct))",
+     "failAt": 43
+    },
+    {
+     "name": "aggregate - groupby only derived property",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Self.DigitalProduct/Region))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby with custom aggregates calculated from aggregated instances",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Country),aggregate(Budget))/filter(Budget gt 1000)/aggregate(Budget)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby rollup leveled hierarchy",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rollup(Customer/Country,Customer/Name),rollup(Product/ProductGroup/Name,Product/Name),Currency/Code),aggregate(Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby rollup recursive hierarchy",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rolluprecursive($root/SalesOrganizations,SalesOrgHierarchy,ID)),aggregate($count as SalesOrgCount))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - groupby rollup recursive sub-hierarchy with filter",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rolluprecursive( $root/SalesOrganizations,SalesOrgHierarchy,SalesOrganization/ID, descendants($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(ID eq 'EMEA'),2,keep start)/ancestors( $root/SalesOrganizations,SalesOrgHierarchy,ID,filter(contains(Name, 'Central')),keep start))), aggregate(Amount with sum as Total))/orderby(SalesOrganization/Name)/traverse( $root/SalesOrganizations,SalesOrgHierarchy,SalesOrganization/ID,preorder)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - filter",
+     "rule": "queryOptions",
+     "input": "$apply=filter(Amount gt 3)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - search with quoted argument",
+     "rule": "queryOptions",
+     "input": "$apply=search(')/top(1')/top(1)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - addnested with filter on $this",
+     "rule": "queryOptions",
+     "input": "$apply=addnested(Sales,filter($this/Customer/City eq ShipTo/City) as FilteredSales)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - filter on $root",
+     "rule": "queryOptions",
+     "input": "$apply=filter(Name eq $root/Products('P2')/Name)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - nesting complex property",
+     "rule": "queryOptions",
+     "input": "$apply=addnested(ShipTo,identity as Stuff)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - nest with filter on $this",
+     "rule": "queryOptions",
+     "input": "$apply=addnested(Sales,filter($this/Customer/City eq ShipTo/City) as FilteredSales)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - join",
+     "rule": "queryOptions",
+     "input": "$apply=join(Sales as Sale)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - join",
+     "rule": "queryOptions",
+     "input": "$apply=join(Sales as Sale,filter(Customer/Country eq 'US'))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - join with collection-valued complex property",
+     "rule": "queryOptions",
+     "input": "$apply=join(Details as Detail,filter(Cost gt 1000))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - join with single-valued complex property",
+     "rule": "queryOptions",
+     "input": "$apply=join(ShipTo as Detail,identity)",
+     "failAt": 18
+    },
+    {
+     "name": "aggregate - isdefined: get totals last",
+     "rule": "queryOptions",
+     "input": "$orderby=isdefined(Product) desc,Product asc",
+     "failAt": null
+    },
+    {
+     "name": "$count after navigation path",
+     "rule": "queryOptions",
+     "input": "$filter=Sales/$count gt 3",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - $compute",
+     "rule": "queryOptions",
+     "input": "$compute=Sales/aggregate(Amount with sum) as Total",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - lambda operators",
+     "rule": "queryOptions",
+     "input": "$filter=Products/all(p:p/Sales/any(s:s/Amount gt p/Sales/aggregate(Amount with average) mul 2))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - function expression on current collection",
+     "rule": "queryOptions",
+     "input": "$filter=$these/aggregate(Custom.Rating(Article=Product) with average) gt 5",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - within a group",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer,Year),aggregate(Amount with sum as CustomerYearAmount))/groupby((Customer),compute(CustomerYearAmount div $these/aggregate(CustomerYearAmount with sum) as RevenueTrend))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - across input set",
+     "rule": "queryOptions",
+     "input": "$apply=compute(Amount div $these/aggregate(Amount with average) as RelativeOrderSize)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - across input set with custom aggregate",
+     "rule": "queryOptions",
+     "input": "$apply=compute(Amount div $these/aggregate(Budget) as RelativeAmount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - across input set with from",
+     "rule": "queryOptions",
+     "input": "$apply=compute(Amount div $these/aggregate(Amount with sum from Time with average) as RelativeAmount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - across input set with $count and from",
+     "rule": "queryOptions",
+     "input": "$apply=compute($these/aggregate($count from Product with max) as SalesCount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - across input set with $count",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer),compute($these/aggregate($count) as SalesCount))/filter(SalesCount ge 2)/aggregate(Amount with sum as TotalAmount)",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - in $compute option",
+     "rule": "queryOptions",
+     "input": "$compute=Amount div $these/aggregate(Amount with sum) as RelativeAmount",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - in $compute option with custom aggregate",
+     "rule": "queryOptions",
+     "input": "$compute=Amount div $these/aggregate(Budget) as RelativeAmount",
+     "failAt": null
+    },
+    {
+     "name": "aggregate function - countdistinct with navigation property",
+     "rule": "queryOptions",
+     "input": "$filter=$these/aggregate(Products/Sales with countdistinct) gt 3",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - crossjoin",
+     "rule": "odataRelativeUri",
+     "input": "$crossjoin(Products_cj,Sales_cj)?$apply=filter(Products_cj/ID eq Sales_cj/ProductID)/groupby((Products_cj/Name),aggregate(Sales_cj/Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - crossjoin",
+     "rule": "odataRelativeUri",
+     "input": "$crossjoin(Products_cj,Time,Sales_cj)?$apply=groupby((Products_cj/Name,Time/Date),aggregate(Budget))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate - custom aggregate with path on crossjoin",
+     "rule": "odataRelativeUri",
+     "input": "$crossjoin(Products_cj,Time,Sales_cj)?$apply=groupby((Products_cj/Name,Time/Date),aggregate(Sales_cj/Forecast))",
+     "failAt": null
+    },
+    {
+     "name": "custom aggregates - entity set",
+     "rule": "odataRelativeUri",
+     "input": "Sales?$apply=groupby((Time/Month),aggregate(Forecast as Stuff))",
+     "failAt": null
+    },
+    {
+     "name": "custom aggregates - crossjoin",
+     "rule": "odataRelativeUri",
+     "input": "$crossjoin(Time)?$apply=groupby((Time/Year),aggregate(Budget))",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy functions - isdescendant",
+     "rule": "odataRelativeUri",
+     "input": "SalesOrganizations?$filter=Aggregation.isdescendant( HierarchyNodes=$root/SalesOrganizations, HierarchyQualifier='SalesOrgHierarchy', Node=ID, Ancestor='EMEA')",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy functions - isdescendant",
+     "rule": "odataRelativeUri",
+     "input": "SalesOrganizations?$filter=Aggregation.isdescendant( HierarchyNodes=$root/SalesOrganizations, HierarchyQualifier='SalesOrgHierarchy', Node=ID, Ancestor='EMEA', MaxDistance=1)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy functions - isancestor",
+     "rule": "odataRelativeUri",
+     "input": "SalesOrganizations?$filter=Aggregation.isancestor( HierarchyNodes=$root/SalesOrganizations, HierarchyQualifier='SalesOrgHierarchy', Node=ID, Descendant='EMEA', MaxDistance=1)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy functions - issibling",
+     "rule": "odataRelativeUri",
+     "input": "SalesOrganizations?$filter=Aggregation.issibling( HierarchyNodes=$root/SalesOrganizations, HierarchyQualifier='SalesOrgHierarchy', Node=ID, Other='EMEA')",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy functions - isleaf",
+     "rule": "odataRelativeUri",
+     "input": "SalesOrganizations?$filter=Aggregation.isleaf( HierarchyNodes=$root/SalesOrganizations, HierarchyQualifier='SalesOrgHierarchy', Node=ID)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - ancestors of search result",
+     "rule": "queryOptions",
+     "input": "$apply=ancestors($root/SalesOrganizations,SalesOrgHierarchy,ID,search(East)/top(3))",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - ancestors",
+     "rule": "queryOptions",
+     "input": "$apply=ancestors($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(contains(Name,'East') or contains(Name,'Central')))",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - ancestors max distance",
+     "rule": "queryOptions",
+     "input": "$apply=ancestors($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(contains(Name,'East') or contains(Name,'Central')), 2)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - ancestors hierarchy directory",
+     "rule": "queryOptions",
+     "input": "$apply=ancestors($root/SalesOrgHierarchies('DEFAULT')/Nodes,SalesOrgHierarchy,ID,filter(contains(Name,'East') or contains(Name,'Central')), keep start)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - ancestors processing non-hierarchical input set; node values via navigation property",
+     "rule": "odataRelativeUri",
+     "input": "Sales?$apply=ancestors($root/SalesOrganizations,SalesOrgHierarchy,SalesOrganization/ID, filter(contains(SalesOrganization/Name,'East') or contains(SalesOrganization/Name,'Central')), 2, keep start)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - descendants",
+     "rule": "queryOptions",
+     "input": "$apply=descendants($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(Name eq 'US'))",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - descendants max distance",
+     "rule": "queryOptions",
+     "input": "$apply=descendants($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(Name eq 'US'), 3)",
+     "failAt": null
+    },
+    {
+     "name": "hierarchy transformations - descendants keep start",
+     "rule": "queryOptions",
+     "input": "$apply=descendants($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(Name eq 'US'),3,keep start)",
+     "failAt": null
+    },
+    {
+     "name": "distinct values - no aggregate",
+     "rule": "odataRelativeUri",
+     "input": "Customers?$apply=groupby((Name))",
+     "failAt": null
+    },
+    {
+     "name": "distinct values - navigation",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer/Name))",
+     "failAt": null
+    },
+    {
+     "name": "distinct values - two grouping properties",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer/Name,Customer/ID))",
+     "failAt": null
+    },
+    {
+     "name": "distinct values - three grouping properties",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer/Name,Customer/ID,Product/Name))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation methods",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Name),aggregate(Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation methods - multiple grouping",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Country,Name),aggregate(Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation methods - multiple grouping - distinct",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer,Product/Name))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation methods - $count segment",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Name),aggregate(Sales/$count as SalesCount))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation methods - $count segment and sum",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Name),aggregate(Sales/$count as SalesCount,Sales/Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation methods - $count only allowed on top level, not nested within path",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Name),aggregate(Sales($count as SalesCount)))",
+     "failAt": 38
+    },
+    {
+     "name": "collection-valued path",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Name),aggregate(Sales/Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "custom aggregate",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer/Country),aggregate(Amount with sum as Actual,Forecast))",
+     "failAt": null
+    },
+    {
+     "name": "custom aggregate reached via path",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Name),aggregate(Sales/Forecast))",
+     "failAt": null
+    },
+    {
+     "name": "aliasing - aggregate with two parameters",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Customer/Country),aggregate(Amount with sum as Total,Amount with average as AvgAmt))",
+     "failAt": null
+    },
+    {
+     "name": "combining transformations - number of leaves",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((CountryCode),concat( groupby((Customer))/aggregate($count as NumberOfLeaves), aggregate(Budget,Forecast) )/Custom.condense())/orderby(Budget desc)/top(4)",
+     "failAt": null
+    },
+    {
+     "name": "combining transformations - number of leaves",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((CountryCode),concat( groupby((Customer))/aggregate($count as NumberOfLeaves), aggregate(Budget,Forecast) )/Custom.condense())/orderby(Budget desc)/top(4)",
+     "failAt": null
+    },
+    {
+     "name": "compute",
+     "rule": "queryOptions",
+     "input": "$apply=compute(Amount mul Product/TaxRate as Tax)",
+     "failAt": null
+    },
+    {
+     "name": "skip",
+     "rule": "queryOptions",
+     "input": "$apply=skip(5)",
+     "failAt": null
+    },
+    {
+     "name": "orderby",
+     "rule": "queryOptions",
+     "input": "$apply=orderby(Country asc,Name desc)",
+     "failAt": null
+    },
+    {
+     "name": "controlling aggregation - rollup and from",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rollup(Customer/Country,Customer/ID),Currency/Code),aggregate(Amount with sum from Customer/ID with average from Customer/Country with average as CustomerCountryAverage))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - filter and aggregate",
+     "rule": "queryOptions",
+     "input": "$apply=filter(Amount le 1)/aggregate(Amount with sum as Total)",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - simple",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Continent/Name,Country/Name),aggregate(Population with sum as TotalPopulation))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - Population 1",
+     "rule": "queryOptions",
+     "input": "$apply=filter(Population ge 10000000)/groupby((Continent/Name,Country/Name),aggregate(Population with sum as TotalPopulation))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - Population 2",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Continent/Name,Country/Name),aggregate(Population with sum as CountryPopulation))/filter(CountryPopulation ge 10000000)/concat(identity,groupby((Continent/Name),aggregate(CountryPopulation with sum as TotalPopulation)))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - Population 3",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Continent/Name,Country/Name),aggregate(Population with sum as CountryPopulation))/filter(CountryPopulation ge 10000000)/groupby((rollup(Continent/Name,Country/Name)),aggregate(CountryPopulation with sum as TotalPopulation))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - Population 4",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Continent/Name,Country/Name),aggregate(Population with sum as CountryPopulation))/concat(filter(CountryPopulation ge 10000000),groupby((Continent/Name),aggregate(CountryPopulation with sum as TotalPopulation)))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - filter and nest",
+     "rule": "queryOptions",
+     "input": "$apply=filter(Status eq 'incomplete')/addnested(Items,filter(not Shipped) as Stuff)/groupby((Customer/Country),aggregate(Amount with sum as ItemAmount))",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - sorting",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((Product/Name),aggregate(Amount with sum as Total))/orderby(Total desc)",
+     "failAt": null
+    },
+    {
+     "name": "transformation sequences - sub-hierarchy selection",
+     "rule": "queryOptions",
+     "input": "$apply=descendants($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(Name eq 'US'),keep start)/ancestors($root/SalesOrganizations,SalesOrgHierarchy,ID,filter(contains(Name,'East')),keep start)/traverse($root/SalesOrganizations,SalesOrgHierarchy,ID,preorder)",
+     "failAt": null
+    },
+    {
+     "name": "two hierarchies in one transformation sequence",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rolluprecursive( $root/SalesOrganizations,SalesOrgHierarchy, SalesOrganization/ID, ancestors( $root/SalesOrganizations,SalesOrgHierarchy, ID, traverse( $root/ProductCategories, ProductCategoryHierarchy, ProductCategories/ID, preorder, filter(Name eq 'Cereals'))) )), aggregate(Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "aggregation with 1:n hierarchy assignment",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rolluprecursive($root/SalesOrganizations,SalesOrgHierarchy,Suppliers/SalesOrganization/ID)), aggregate(Amount with sum as Total))",
+     "failAt": null
+    },
+    {
+     "name": "traverserecursive",
+     "rule": "queryOptions",
+     "input": "$apply=groupby((rolluprecursive($root/SalesOrganizations,SalesOrgHierarchy,SalesOrganization/ID)), filter(SalesOrganization eq Aggregation.rollupnode()))",
+     "failAt": null
+    },
+    {
+     "name": "restricted hierarchical measure",
+     "rule": "queryOptions",
+     "input": "$apply=groupby( (rolluprecursive( $root/SalesOrganizations, SalesOrgHierarchy, SalesOrganization/ID, descendants($root/SalesOrganizations, SalesOrgHierarchy, ID, filter(ID eq 'US'), keep start))), compute(case(SalesOrganization eq Aggregation.rollupnode():Amount) as AmountExcl)/aggregate( Amount with sum as TotalAmount, AmountExcl with sum as TotalAmountExcl))",
+     "failAt": null
+    },
+    {
+     "name": "aggregate in $expand",
+     "rule": "odataRelativeUri",
+     "input": "Categories?$expand=Products($apply=aggregate(Price with average as AveragePrice))",
+     "failAt": null
+    }
+   ]
+  },
+  {
+   "file": "abnf/odata-temporal-testcases.yaml",
+   "names": {},
+   "cases": [
+    {
+     "name": "Temporal - from and to with expand",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$expand=history($select=Name,Jobtitle)&$from=2012-01-01&$to=2025-01-01",
+     "failAt": null
+    },
+    {
+     "name": "Temporal - from and to nested within expand",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$expand=history($select=Name,Jobtitle;$from=2012-01-01;$to=2025-01-01;$filter=contains(Jobtitle,'e'))",
+     "failAt": null
+    },
+    {
+     "name": "Temporal - from and to with expand and filter",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$expand=history($select=Name,Jobtitle)&$from=2015-01-01&$filter=history/any(h:startswith(h/Name,'N'))",
+     "failAt": null
+    },
+    {
+     "name": "Where did she work back then",
+     "rule": "odataRelativeUri",
+     "input": "Employees/123?$expand=Department&$at=2019-01-30",
+     "failAt": null
+    },
+    {
+     "name": "the department name when she joined that department",
+     "rule": "odataRelativeUri",
+     "input": "Employees/123?$expand=history(@eh=$this;$expand=Department($expand=history;$at=@eh/From))",
+     "failAt": null
+    },
+    {
+     "name": "Temporal - from and to with date",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$from=2012-07-26&$to=2012-08-03",
+     "failAt": null
+    },
+    {
+     "name": "Temporal - from and toInclusive with datetimestamp",
+     "rule": "odataRelativeUri",
+     "input": "Employees?$from=2012-07-26T09:00:00.00-08:00&$toInclusive=2012-07-26T10:59:59.999999999999-08:00",
+     "failAt": null
+    }
+   ]
+  }
+ ]
+}
