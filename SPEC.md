@@ -1,0 +1,59 @@
+# What this is
+
+For people who write OData 4 queries for Dynamics 365 Business Central, Dataverse, SAP and other services: in Power Automate, Excel, Postman, AL, JavaScript. The server answers "syntax error" or "Bad Request". This tool marks the wrong characters and says what to write instead.
+
+It is right when it agrees with the grammar of the OASIS committee: same verdict, same character. It never sends the query anywhere.
+
+## Interface
+
+```ts
+check(query, { as?, service?, metadata?, from?, strict? }): Finding[]      // [] = nothing found
+readMetadata(xml): Metadata            // throws SyntaxError with line and column
+matchRule(rule, text, names?): Match   // one rule of the grammar, by the letter
+```
+
+The types stand in `src/core/*.ts`. Places are UTF-16 units from 0; messages count characters from 1. `check` throws a RangeError for more than 65,536 units, an unknown `from`, or `from` without `metadata`; wrong text never throws. At most 100 findings. Sorted by `start`. A piece gives at most one `error` by the grammar; names and service limits are looked up only in pieces the grammar takes.
+
+Command, exit codes and options: `HELP` in `src/command.ts`. For each finding it prints the query, `^` under the wrong part, `error: ` or `warning: ` and the message, then `  try: ` with the query after the fix and `  source: `. Control and direction characters are printed as `·`; at most 120 characters around the mistake are shown. MCP: one tool, `check_odata_query`, with the same options (`metadata` as text) and `{ valid, findings }` as the answer; `valid` means no error.
+
+Page: a text field "Your query", a "Service" choice, a file field "Your $metadata file" and one for the set; the mistake inside a `<mark>`, a button "Fix it", "No mistakes found." or "1 mistake". Its source holds the text of LICENSE-OASIS.txt as a comment.
+
+## How a query is read
+
+1. **What it is** (`as`), the first that fits: `http(s)://`, an address; a start of `$metadata`, `$batch` or `$entity`, the whole text by the rule `odataRelativeUri`; a start of `?`, of `$name` with or without `=`, of `@name=` or of a system option without its `$`, or a later `&$`, options; a start of `/` or a `?` outside quotes, a path; everything else a filter. `Customers?$top=1&$skip=2` is a path: a `?` before the first `&` decides.
+2. **Pieces.** Path (`resourcePath`, or `odataUri` with an address) and each option (`queryOption`) are read on their own, as OData part 2, 2.1 splits them. `&` does not split inside quotes (`raw-ampersand`) or brackets (`expand-separator`), or as `&&`; `&$name=` and `&@name=` split wherever a quote was left open.
+3. **Evening out**, with `places` leading back to the query. Percent-encoded letters, digits, `-._~` are decoded, as the grammar asks. Unless `strict`: characters every client encodes on its own (blanks, line breaks, anything beyond ASCII, `"<>\^`{|}[]`, and in options `/?`) count as encoded inside quotes; letters beyond ASCII in names count as letters, as the comment at `odataIdentifier` allows; `%7B` to `%7F` in a text are taken, which the rule `pct-encoded-no-SQUOTE` leaves out although `pct-encoded-no-DQUOTE` has them. A blank the grammar does not want is dropped with a warning when the reader then gets further; so is a run of blanks with a line break beside `? & = , ; ( )`.
+4. **The match.** All readings of the grammar count, not only the first: without a service's names nobody knows whether `Lines/any(...)` is a function or a key. `at` is the furthest place any reading reached. A name is checked against `names` when its rule ends, but not an empty match. This gives the committee's answer in all of its cases.
+5. **The words.** `start` is the grammar's own place or lies before it, where the cause does (an unknown function, the opening quote). A `fix` is offered only when the checker reads further after it.
+
+## Codes
+
+Severity `error`, unless marked (w) for `warning`. The tables in `test/tables/` show each one.
+
+| Code | Says |
+|---|---|
+| `symbol-operator`, `word-operator` | `">" is not an OData operator. Write "gt".` For `like` and `contains` between two values: `Write contains(Name,'x').` |
+| `double-quotes`, `curly-quotes`, `apostrophe`, `unclosed-text` | Texts stand in `'`; an apostrophe inside is written twice, `''` |
+| `raw-ampersand`, `raw-hash`, `bad-percent`, `raw-plus` (w), `plus-as-space` | `&`, `#`, `%`, `+` in a text are `%26`, `%23`, `%25`, `%2B` |
+| `missing-bracket`, `extra-bracket`, `list-brackets`, `missing-space`, `extra-space` (w), `line-break` (w), `empty-item`, `unfinished` | What is missing or too much, and the character where an open bracket stands |
+| `unknown-function`, `function-arguments` | The nearest known function; how many values it takes |
+| `old-syntax` | OData 2 and 3: `substringof`, `datetime'…'`, `guid'…'`, `10M`, `$inlinecount` |
+| `unknown-option`, `repeated-option`, `wrong-value`, `sort-direction`, `expand-separator` | Names of options; whole number, `true` or `false`; `asc`, `desc`; `;` between options in brackets |
+| `missing-dollar` (w), `lower-case` (w) | OData 4.0 services need `$` and lower case (part 2, 5.1 and 5.1.1.1) |
+| `unknown-set`, `unknown-field`, `not-a-relation`, `not-a-collection`, `needs-any`, `wrong-type`, `names-not-checked` (w) | Only with `metadata`. `wrong-type`: a field compared with a value of another kind, such as a number in quotes. Dates against date-times are left alone |
+| `bc-…`, `dataverse-…` | Only with `service`: one row for each in `test/tables/services.ts`, with the page of Microsoft that says so. "Not listed" (w) means: the page lists what works, and this is not on it |
+| `too-deep`, `too-complex` | More than 100 brackets or signs inside each other; more steps than allowed. The query was not judged, and is not called right |
+| `syntax` | Anything else: `"y" cannot stand here. Expected: "and", "or" or the end.` At most five things, in words; at most 40 characters of the query |
+
+A suggestion is the nearest name, ignoring case: at most 2 changes and at most a third of its length; first the short list `lower`, `upper`, `len`, `sort`, `order`, `limit`, `where`, `fields`, `include`.
+
+## Hostile input
+
+- The match keeps its own queue: no recursion over the input. 10,000,000 steps for one call of `check`, trials of fixes included, then `too-complex`.
+- Metadata: at most 50,000,000 units; own reader without recursion; no document type declarations, only the five named entities and character references. Files for the command: UTF-8, size limits.
+- No regular expression runs over input in more than even time. Names from input are kept in `Map` and `Set`, never as keys of plain objects.
+- Nothing from the input is run, opened or fetched. Error messages hold no paths and no metadata beyond names.
+
+## What it does not do
+
+It does not run the query, know the user's rights or see data. It checks OData 4.0 and 4.01, not OData 2 (many SAP services): old syntax is named, not judged. It does not look inside `$apply` and `$search` for names or service limits. A service can refuse a right query for reasons it does not document. No CSDL in JSON. No request bodies.

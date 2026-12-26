@@ -2,7 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { HELP, run } from '../src/command.ts';
 import { readText } from '../src/read.ts';
 
-const files: Record<string, string> = { 'clean.txt': 'a\n', 'dirty.txt': 'a \n' };
+const files: Record<string, string> = {
+  'queries.txt': '$top=5\n\n# a remark\n$filter=a > 1\n',
+  'metadata.xml':
+    '<Edmx><DataServices><Schema Namespace="N"><EntityType Name="c"><Property Name="name" Type="Edm.String"/></EntityType><EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/></EntityContainer></Schema></DataServices></Edmx>',
+  '-': "$filter=Name eq 'x\n",
+};
 
 async function command(...args: string[]) {
   let [out, err, served] = ['', '', false];
@@ -27,40 +32,110 @@ async function command(...args: string[]) {
 }
 
 describe('command', () => {
-  test('answers 0 when nothing is found', async () => {
-    expect(await command('clean.txt')).toMatchObject({ code: 0, out: '', err: '' });
+  test('a right query', async () => {
+    expect(await command("Name eq 'x'")).toEqual({
+      code: 0,
+      out: 'No mistakes found.\n',
+      err: '',
+      served: false,
+    });
   });
 
-  test('answers 1 and names the place', async () => {
-    const { code, out } = await command('clean.txt', 'dirty.txt');
-    expect([code, out]).toEqual([1, 'dirty.txt:1:2: Blank at line end\n']);
+  test('a wrong query: the place, the mistake and the fix', async () => {
+    const { code, out } = await command('$filter=balance > 1000');
+    expect(code).toBe(1);
+    const [query, caret, error, fixed, end] = out.split('\n');
+    expect(query).toBe('$filter=balance > 1000');
+    expect(caret).toBe('                ^');
+    expect(error).toMatch(/^error: .*"gt"/);
+    expect(fixed).toBe('  try: $filter=balance gt 1000');
+    expect(end).toBe('');
   });
 
-  test('prints JSON', async () => {
-    const { code, out } = await command('--json', 'dirty.txt');
-    const findings = [{ line: 1, column: 2, message: 'Blank at line end' }];
-    expect([code, JSON.parse(out)]).toEqual([1, [{ path: 'dirty.txt', findings }]]);
+  test('the whole wrong part is underlined', async () => {
+    expect((await command('$filer=a eq 1')).out.split('\n')[1]).toBe('^^^^^^');
+  });
+
+  test('a warning alone is no failure', async () => {
+    const { code, out } = await command('filter=a eq 1');
+    expect(code).toBe(0);
+    expect(out).toMatch(/^warning: /m);
+  });
+
+  test('a rule from outside the grammar shows its source', async () => {
+    const { out } = await command('--service', 'dataverse', '$skip=5');
+    expect(out).toMatch(/^ {2}source: https:\/\/learn\.microsoft\.com\//m);
+  });
+
+  test('a file holds one query in each line; empty lines and remarks are passed over', async () => {
+    const { code, out } = await command('--file', 'queries.txt');
+    expect(code).toBe(1);
+    expect(out).toContain('$filter=a > 1\n          ^');
+    expect(out).not.toContain('remark');
+  });
+
+  test('standard input is one query', async () => {
+    const { code, out } = await command('-');
+    expect([code, out.includes('error')]).toEqual([1, true]);
+  });
+
+  test('names are checked against $metadata', async () => {
+    const { code, out } = await command('--metadata', 'metadata.xml', '--from', 'cs', "nme eq 'x'");
+    expect(code).toBe(1);
+    expect(out).toContain("  try: name eq 'x'");
+  });
+
+  test('JSON', async () => {
+    const { code, out } = await command('--json', '$top=1', '$filter=a > 1');
+    expect(code).toBe(1);
+    expect(JSON.parse(out)).toMatchObject([
+      { query: '$top=1', findings: [] },
+      { query: '$filter=a > 1', findings: [{ code: 'symbol-operator', start: 10, end: 11 }] },
+    ]);
+  });
+
+  test('strict and as', async () => {
+    expect((await command('$filter= a eq 1')).code).toBe(0);
+    expect((await command('--strict', '$filter= a eq 1')).code).toBe(1);
+    expect((await command('--as', 'options', 'a=1')).code).toBe(0);
+  });
+
+  test('a query cannot steer the terminal', async () => {
+    const { out } = await command('$filter=\u001b[2J\u202e\u0007 > 1');
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: these are the characters in question
+    expect(out).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/);
+  });
+
+  test('a long query is cut around the mistake', async () => {
+    const { out } = await command(`$filter=${'a eq 1 and '.repeat(100)}b > 1`);
+    const [query = '', caret = ''] = out.split('\n');
+    expect(query.length).toBeLessThanOrEqual(120);
+    expect(query[caret.indexOf('^')]).toBe('>');
+  });
+
+  test('starts the MCP server', async () => {
+    expect(await command('mcp')).toMatchObject({ code: 0, served: true });
+  });
+
+  test('help and version', async () => {
+    expect(await command('--help')).toMatchObject({ code: 0, out: HELP });
+    expect(await command('-v')).toMatchObject({ code: 0, out: '1.2.3\n' });
   });
 
   test.each([
-    ['--help', HELP],
-    ['--version', '1.2.3\n'],
-  ])('%s', async (option, expected) => {
-    expect(await command(option)).toMatchObject({ code: 0, out: expected });
-  });
-
-  test.each([
-    [[], 'Usage:'],
-    [['gone.txt'], 'odata-query-validator: No such file: gone.txt'],
-    [['--wrong'], "odata-query-validator: Unknown option '--wrong'"],
-  ])('answers 2 for %j', async (args, expected) => {
-    const { code, out, err } = await command(...args);
-    expect([code, out]).toEqual([2, '']);
-    expect(err).toContain(expected);
-  });
-
-  test('starts the server', async () => {
-    expect(await command('mcp')).toMatchObject({ code: 0, out: '', served: true });
+    [[], 'Usage'],
+    [['--nothing'], '--nothing'],
+    [['--service', 'sap', '$top=1'], 'business-central, dataverse'],
+    [['--as', 'x', '$top=1'], 'url, options, filter'],
+    [['--file', 'gone.txt'], 'No such file: gone.txt'],
+    [['--metadata', 'queries.txt', '$top=1'], 'line 1'],
+    [['--metadata', 'metadata.xml', '--from', 'xs', '$top=1'], 'xs'],
+    [['--from', 'cs', '$top=1'], '--metadata'],
+    [['x'.repeat(65_537)], '65,536'],
+  ])('answers 2 when it cannot run: %j', async (args, words) => {
+    const { code, err } = await command(...args);
+    expect(code).toBe(2);
+    expect(err).toContain(words);
   });
 });
 
@@ -69,12 +144,15 @@ describe('readText', () => {
     for (const part of parts) yield Uint8Array.from(part);
   }
 
-  test('joins characters that are cut in two', async () => {
-    expect(await readText(chunks([0xc3], [0xa9]), 2)).toBe('é');
+  test('joins a character that is split between two chunks', async () => {
+    expect(await readText(chunks([0xc3], [0xa9]), 10)).toBe('é');
   });
 
-  test('refuses too much, and bytes that are not UTF-8', async () => {
-    await expect(readText(chunks([0x61], [0x61]), 1)).rejects.toThrow('larger than 1 bytes');
-    await expect(readText(chunks([0xff]), 1)).rejects.toThrow('not UTF-8');
+  test('stops at the size limit', async () => {
+    await expect(readText(chunks([65, 66], [67]), 2)).rejects.toThrow(RangeError);
+  });
+
+  test('refuses bytes that are not UTF-8', async () => {
+    await expect(readText(chunks([0xff]), 10)).rejects.toThrow(TypeError);
   });
 });

@@ -1,0 +1,113 @@
+import { describe, expect, test } from 'vitest';
+import { check, MAX_LENGTH } from '../src/core/check.ts';
+import { splitQuery } from '../src/core/pieces.ts';
+import { right } from './tables/right.ts';
+
+const parts = (query: string, options = {}) =>
+  splitQuery(query, options).pieces.map(({ rule, name, text }) => [rule, name, text]);
+
+describe('what the text is', () => {
+  test.each([
+    ['$top=1', [['queryOption', '$top', '$top=1']]],
+    ['?$top=1', [['queryOption', '$top', '$top=1']]],
+    [
+      '@p=1&top=2&x=3',
+      [
+        ['queryOption', '@p', '@p=1'],
+        ['queryOption', 'top', 'top=2'],
+        ['queryOption', 'x', 'x=3'],
+      ],
+    ],
+    ['Name eq 1', [['boolCommonExpr', '', 'Name eq 1']]],
+    ['Customers', [['boolCommonExpr', '', 'Customers']]],
+    ['Customers?', [['resourcePath', '', 'Customers']]],
+    [
+      'Customers?$top=1',
+      [
+        ['resourcePath', '', 'Customers'],
+        ['queryOption', '$top', '$top=1'],
+      ],
+    ],
+    ['/Customers', [['resourcePath', '', 'Customers']]],
+    ['http://a/b/C', [['odataUri', '', 'http://a/b/C']]],
+    [
+      'HTTPS://a/b/C?$top=1',
+      [
+        ['odataUri', '', 'HTTPS://a/b/C'],
+        ['queryOption', '$top', '$top=1'],
+      ],
+    ],
+    // These paths have rules of their own for what may follow them.
+    ['$metadata', [['odataRelativeUri', '', '$metadata']]],
+    ['$entity?$id=A(1)&$select=b', [['odataRelativeUri', '', '$entity?$id=A(1)&$select=b']]],
+  ])('%s', (query, expected) => {
+    expect(parts(query)).toEqual(expected);
+  });
+
+  test('can be said', () => {
+    expect(parts('Customers', { as: 'url' })).toEqual([['resourcePath', '', 'Customers']]);
+    expect(parts('a=1', { as: 'options' })).toEqual([['queryOption', 'a', 'a=1']]);
+    expect(parts('$top=1', { as: 'filter' })).toEqual([['boolCommonExpr', '', '$top=1']]);
+  });
+});
+
+describe('places', () => {
+  test('lead back to the query', () => {
+    const query = "?$filter=N%61me eq 'ü b'&$top=1";
+    const [filter, top] = splitQuery(query).pieces;
+    expect(filter?.text).toBe("$filter=Name eq '%C3%BC%20b'");
+    expect(filter?.places).toHaveLength((filter?.text.length ?? 0) + 1);
+    const place = (part: string) => filter?.places[filter.text.indexOf(part)];
+    expect(place('N')).toBe(query.indexOf('N'));
+    expect(place('a')).toBe(query.indexOf('%61'));
+    expect(place('me')).toBe(query.indexOf('me'));
+    expect([place('%C3'), place('%BC')]).toEqual([query.indexOf('ü'), query.indexOf('ü')]);
+    expect(place('b')).toBe(query.indexOf('b'));
+    expect(filter?.places.at(-1)).toBe(query.indexOf('&'));
+    expect(top?.places).toEqual(Array.from('$top=1 ', (_, n) => query.length - 6 + n));
+  });
+});
+
+test.each(right)('right: %s', (query) => {
+  expect(check(query)).toEqual([]);
+});
+
+describe('by the letter', () => {
+  test.each([
+    ["$filter=City eq 'New York'", 20],
+    ["$filter= City eq 'x'", 8],
+    ["$filter=City eq 'ü'", 17],
+    ['$select=a, b', 10],
+  ])('%s', (query, start) => {
+    expect(check(query, { strict: true })).toMatchObject([{ severity: 'error', start }]);
+  });
+
+  test('a right query stays right', () => {
+    expect(check("$filter=City eq 'New%20York'&$top=1", { strict: true })).toEqual([]);
+  });
+});
+
+describe('several mistakes', () => {
+  test('each option is read on its own', () => {
+    const found = check('$filter=a eq&$top=ten&$select=b&$skip=x');
+    expect(found.filter(({ severity }) => severity === 'error').map(({ start }) => start)).toEqual([
+      12, 18, 38,
+    ]);
+  });
+});
+
+describe('limits', () => {
+  test('a query that is too long is refused', () => {
+    expect(() => check('a'.repeat(MAX_LENGTH + 1))).toThrow(RangeError);
+  });
+
+  test('an empty query is unfinished', () => {
+    expect(check('')).toMatchObject([{ severity: 'error', code: 'unfinished', start: 0, end: 0 }]);
+    expect(check(' \n ')).toMatchObject([{ severity: 'error', code: 'unfinished' }]);
+  });
+
+  test('brackets nested too deep are an error, not a crash', () => {
+    const query = `$filter=${'('.repeat(5000)}a${')'.repeat(5000)}`;
+    expect(check(query)).toMatchObject([{ severity: 'error', code: 'too-deep' }]);
+  });
+});

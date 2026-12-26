@@ -23,18 +23,28 @@ try {
   // Library, and its types as a strict user sees them.
   writeFileSync(
     join(folder, 'use.ts'),
-    `import { check } from '${name}';\nconst line: number | undefined = check('a \\n')[0]?.line;\nif (line !== 1) throw new Error('wrong answer');\n`,
+    `import { check } from '${name}';
+const fix: string | undefined = check('$filter=a > 1')[0]?.fix?.text;
+if (fix !== 'gt') throw new Error('wrong answer');
+`,
   );
   const strict = ['--strict', '--module', 'nodenext', '--target', 'es2023', '--types', ''];
   execFileSync(process.execPath, [tsc, ...strict, 'use.ts'], { cwd: folder, stdio: 'inherit' });
   execFileSync(process.execPath, ['use.js'], { cwd: folder, stdio: 'inherit' });
 
+  // The notice of the grammar travels with it.
+  assert.match(
+    readFileSync(join(folder, 'node_modules', name, 'LICENSE-OASIS.txt'), 'utf8'),
+    /Copyright © OASIS Open/,
+  );
+
   // Command: exit codes, output, standard input.
-  const [clean, dirty] = [command(['-'], 'a\n'), command(['-'], 'a \n')];
-  assert.deepEqual([clean.status, clean.stdout], [0, '']);
-  assert.deepEqual([dirty.status, dirty.stdout], [1, '-:1:2: Blank at line end\n']);
+  const [right, wrong] = [command(['-'], "Name eq 'x'\n"), command(['$filter=a > 1'])];
+  assert.deepEqual([right.status, right.stdout], [0, 'No mistakes found.\n']);
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stdout, /^ {2}try: \$filter=a gt 1$/m);
   assert.equal(command(['--version']).stdout, `${version}\n`);
-  assert.equal(command(['no-such-file']).status, 2);
+  assert.equal(command(['--file', 'no-such-file']).status, 2);
 
   // MCP server: one request in, one answer out, and it ends when its input closes.
   const _meta = {

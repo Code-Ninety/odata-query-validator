@@ -1,80 +1,39 @@
-import { parseArgs } from 'node:util';
-import { check } from './core/check.ts';
-
 /** What the command needs from the outside, so that tests can stand in for the process. */
 export interface Surroundings {
   version: string;
   /** Reads a file, or standard input for `-`. */
-  read(path: string): Promise<string>;
+  read(path: string, maxBytes: number): Promise<string>;
   out(text: string): void;
   err(text: string): void;
   /** Answers MCP messages on standard input until it closes. */
   serve(): Promise<void>;
 }
 
-export const HELP = `Usage: odata-query-validator [options] <file>...
+export const HELP = `Usage: odata-query-validator [options] <query>...
+       odata-query-validator [options] --file <file>
        odata-query-validator mcp
 
-Checks files. Use - to read standard input.
+Checks OData queries: a URL, its options, or a filter on its own.
+Use - to read one query from standard input.
 
 Options:
-  --json         print the findings as JSON
-  -h, --help     show this text
-  -v, --version  show the version
+  --service <name>   add the limits a service documents: business-central, dataverse
+  --metadata <file>  check the names against the service's $metadata file
+  --from <set>       the entity set the options belong to, when the query has no path
+  --as <kind>        what the text is: url, options, filter (told from the text by itself)
+  --strict           go by the letter of the grammar: blanks and characters must be encoded
+  --file <file>      read queries from a file, one in each line; # starts a remark
+  --json             print the findings as JSON
+  -h, --help         show this text
+  -v, --version      show the version
 
+In a shell, put a query with a $ in single quotes, or pass it on standard input.
 "odata-query-validator mcp" starts an MCP server on standard input and output.
 
-Exit codes: 0 nothing found, 1 something found, 2 could not run.
+Exit codes: 0 no mistakes (there may be warnings), 1 mistakes found, 2 could not run.
 `;
 
-const options = {
-  json: { type: 'boolean', default: false },
-  help: { type: 'boolean', short: 'h', default: false },
-  version: { type: 'boolean', short: 'v', default: false },
-} as const;
-
 /** Runs the command and returns its exit code. */
-export async function run(args: string[], around: Surroundings): Promise<number> {
-  try {
-    const { values, positionals } = parseArgs({ args, options, allowPositionals: true });
-    if (values.help) {
-      around.out(HELP);
-      return 0;
-    }
-    if (values.version) {
-      around.out(`${around.version}\n`);
-      return 0;
-    }
-    if (positionals.length === 0) {
-      around.err(HELP);
-      return 2;
-    }
-    if (positionals.length === 1 && positionals[0] === 'mcp') {
-      await around.serve();
-      return 0;
-    }
-    return await checkFiles(positionals, values.json, around);
-  } catch (error) {
-    around.err(`odata-query-validator: ${messageOf(error)}\n`);
-    return 2;
-  }
-}
-
-async function checkFiles(paths: string[], json: boolean, around: Surroundings) {
-  const results = [];
-  for (const path of paths) results.push({ path, findings: check(await around.read(path)) });
-  if (json) {
-    around.out(`${JSON.stringify(results, undefined, 2)}\n`);
-  } else {
-    for (const { path, findings } of results) {
-      for (const { line, column, message } of findings) {
-        around.out(`${path}:${line}:${column}: ${message}\n`);
-      }
-    }
-  }
-  return results.some(({ findings }) => findings.length > 0) ? 1 : 0;
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+export async function run(_args: string[], _around: Surroundings): Promise<number> {
+  throw new Error('Not written yet.');
 }

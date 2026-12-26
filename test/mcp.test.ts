@@ -7,6 +7,7 @@ import { answerLines } from '../src/mcp/lines.ts';
 import { createServer, type Tool } from '../src/mcp/server.ts';
 import { tools } from '../src/mcp/tools.ts';
 
+const TOOL = 'check_odata_query';
 const CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
 const broken: Tool = {
   name: 'broken',
@@ -44,19 +45,41 @@ describe('revision 2026-07-28', () => {
 
   test('calls a tool', () => {
     const structuredContent = {
-      findings: [{ line: 1, column: 2, message: 'Blank at line end' }],
+      valid: false,
+      findings: [{ severity: 'error', code: 'symbol-operator', start: 10, end: 11 }],
     };
-    expect(call('check_text', { text: 'a ' })).toMatchObject({
+    expect(call(TOOL, { query: '$filter=a > 1' })).toMatchObject({
       result: { resultType: 'complete', isError: false, structuredContent },
+    });
+    expect(call(TOOL, { query: 'filter=a eq 1' })).toMatchObject({
+      result: { structuredContent: { valid: true, findings: [{ severity: 'warning' }] } },
     });
   });
 
+  test('passes the options on', () => {
+    const metadata =
+      '<Edmx><DataServices><Schema Namespace="N"><EntityType Name="c"/><EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/></EntityContainer></Schema></DataServices></Edmx>';
+    const code = (args: object) => {
+      const answer = call(TOOL, args);
+      return JSON.stringify(answer).match(/"code":"([\w-]+)"/)?.[1];
+    };
+    expect(code({ query: '$skip=1', service: 'dataverse' })).toBe('dataverse-option');
+    expect(code({ query: '$select=a', metadata, from: 'cs' })).toBe('unknown-field');
+    expect(code({ query: '$select=a, b', strict: true })).toBeDefined();
+    expect(code({ query: 'a=1', as: 'options' })).toBeUndefined();
+  });
+
   test.each([
-    [{}, '"text" must be a string'],
-    [{ text: 'a', more: 1 }, 'Unknown argument: more'],
-    [{ text: ' '.repeat(5_000_001) }, 'must not be longer'],
+    [{}, '"query" must be a string'],
+    [{ query: 'a', more: 1 }, 'Unknown argument: more'],
+    [{ query: ' '.repeat(65_537) }, '65,536'],
+    [{ query: 'a', service: 'sap' }, 'business-central, dataverse'],
+    [{ query: 'a', as: 1 }, 'url, options, filter'],
+    [{ query: 'a', strict: 'yes' }, '"strict"'],
+    [{ query: 'a', metadata: '<a' }, 'line 1'],
+    [{ query: 'a', from: 'cs' }, '"metadata"'],
   ])('tells the model what is wrong with its arguments', (args, expected) => {
-    expect(call('check_text', args)).toMatchObject({
+    expect(call(TOOL, args)).toMatchObject({
       result: { isError: true, content: [{ text: expect.stringContaining(expected) }] },
     });
   });
@@ -68,7 +91,7 @@ describe('revision 2026-07-28', () => {
     ['unknown method', ask('ping'), -32601],
     ['unknown tool', call('nothing', {}), -32602],
     ['tool name that is no text', call({ toString: 1 }, {}), -32602],
-    ['arguments that are no object', call('check_text', []), -32602],
+    ['arguments that are no object', call(TOOL, []), -32602],
     ['params that are no object', server()({ id: 1, method: 'x', params: [] }), -32602],
     ['no method', server()({ id: 1 }), -32600],
     ['wrong id', server()({ id: null, method: 'ping' }), -32600],
@@ -153,9 +176,9 @@ describe('the official client', () => {
     await client.connect(new StdioClientTransport(command));
     try {
       expect(client.getNegotiatedProtocolVersion()).toBe(revision);
-      expect((await client.listTools()).tools.map(({ name }) => name)).toEqual(['check_text']);
-      const result = await client.callTool({ name: 'check_text', arguments: { text: 'a ' } });
-      expect(result.structuredContent).toMatchObject({ findings: [{ line: 1, column: 2 }] });
+      expect((await client.listTools()).tools.map(({ name }) => name)).toEqual([TOOL]);
+      const result = await client.callTool({ name: TOOL, arguments: { query: '$filter=a > 1' } });
+      expect(result.structuredContent).toMatchObject({ findings: [{ start: 10, end: 11 }] });
     } finally {
       await client.close();
     }

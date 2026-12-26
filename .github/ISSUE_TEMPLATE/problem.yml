@@ -4,8 +4,8 @@ body:
   - type: textarea
     id: input
     attributes:
-      label: Input
-      description: The smallest input that shows the problem. Remove anything private.
+      label: Query
+      description: The shortest query that shows the problem. Change names and values that are private.
       render: text
     validations:
       required: true
@@ -13,7 +13,7 @@ body:
     id: result
     attributes:
       label: What happened, and what you expected
-      description: If a specification says so, name the section.
+      description: If you know it, add what the service answers, and which service it is.
     validations:
       required: true
   - type: input
