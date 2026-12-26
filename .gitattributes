@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# The official files keep every byte, line ends included.
+grammar/** -text

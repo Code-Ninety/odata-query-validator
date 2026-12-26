@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!package-lock.json", "!**/*.md"] },
+  "files": { "includes": ["**", "!package-lock.json", "!**/*.md", "!grammar", "!test/official"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "json": { "parser": { "allowComments": true } },
@@ -30,12 +30,11 @@
   "overrides": [
     {
       "includes": ["scripts/**"],
-      "linter": {
-        "rules": {
-          "suspicious": { "noConsole": "off" },
-          "performance": { "useTopLevelRegex": "off" }
-        }
-      }
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
+    {
+      "includes": ["scripts/**", "test/**"],
+      "linter": { "rules": { "performance": { "useTopLevelRegex": "off" } } }
     }
   ]
 }

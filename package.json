@@ -24,12 +24,14 @@
   },
   "files": [
     "dist",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE-OASIS.txt"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "grammar": "node scripts/grammar.ts",
     "build": "node scripts/build.ts",
     "format": "biome check --write .",
     "lint": "biome check --error-on-warnings .",
