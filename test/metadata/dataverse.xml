@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written for these tests in the shape of a Dataverse description. Not Microsoft's file. -->
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:DataServices>
+    <Schema Namespace="Microsoft.Dynamics.CRM" Alias="mscrm" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="account" BaseType="mscrm.crmbaseentity">
+        <Property Name="accountid" Type="Edm.Guid" />
+        <Property Name="name" Type="Edm.String" Unicode="false" />
+        <Property Name="numberofemployees" Type="Edm.Int32" />
+        <Property Name="_primarycontactid_value" Type="Edm.Guid" />
+        <NavigationProperty Name="primarycontactid" Type="mscrm.contact" />
+        <NavigationProperty Name="contact_customer_accounts" Type="Collection(mscrm.contact)" />
+      </EntityType>
+      <EntityType Name="contact" BaseType="mscrm.crmbaseentity">
+        <Property Name="contactid" Type="Edm.Guid" />
+        <Property Name="fullname" Type="Edm.String" />
+      </EntityType>
+      <EntityType Name="crmbaseentity" Abstract="true">
+        <Property Name="createdon" Type="Edm.DateTimeOffset" />
+      </EntityType>
+      <EntityType Name="expando" OpenType="true">
+        <Property Name="known" Type="Edm.String" />
+      </EntityType>
+      <EntityContainer Name="System">
+        <EntitySet Name="accounts" EntityType="Microsoft.Dynamics.CRM.account" />
+        <EntitySet Name="contacts" EntityType="Microsoft.Dynamics.CRM.contact" />
+        <EntitySet Name="expandos" EntityType="Microsoft.Dynamics.CRM.expando" />
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

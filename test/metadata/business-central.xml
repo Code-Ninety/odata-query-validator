@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written for these tests in the shape of a Business Central API page. Not Microsoft's file. -->
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:DataServices>
+    <Schema Namespace="Microsoft.NAV" Alias="NAV" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EnumType Name="customerBlocked">
+        <Member Name="_x0020_" Value="0" />
+        <Member Name="All" Value="1" />
+      </EnumType>
+      <EntityType Name="company">
+        <Key><PropertyRef Name="id" /></Key>
+        <Property Name="id" Type="Edm.Guid" Nullable="false" />
+        <Property Name="name" Type="Edm.String" MaxLength="30" />
+        <NavigationProperty Name="customers" Type="Collection(Microsoft.NAV.customer)" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="customer">
+        <Key><PropertyRef Name="id" /></Key>
+        <Property Name="id" Type="Edm.Guid" Nullable="false" />
+        <Property Name="number" Type="Edm.String" MaxLength="20" />
+        <Property Name="displayName" Type="Edm.String" MaxLength="100" />
+        <Property Name="balanceDue" Type="Edm.Decimal" Scale="Variable" />
+        <Property Name="blocked" Type="NAV.customerBlocked" />
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
+        <NavigationProperty Name="salesOrders" Type="Collection(NAV.salesOrder)" />
+      </EntityType>
+      <EntityType Name="salesOrder">
+        <Key><PropertyRef Name="id" /></Key>
+        <Property Name="id" Type="Edm.Guid" Nullable="false" />
+        <Property Name="orderDate" Type="Edm.Date" />
+        <Property Name="fullyShipped" Type="Edm.Boolean" />
+        <Property Name="total" Type="Edm.Decimal" Scale="Variable" />
+        <NavigationProperty Name="customer" Type="Microsoft.NAV.customer" />
+      </EntityType>
+      <EntityContainer Name="NAV">
+        <EntitySet Name="companies" EntityType="Microsoft.NAV.company" />
+        <EntitySet Name="customers" EntityType="NAV.customer">
+          <NavigationPropertyBinding Path="salesOrders" Target="salesOrders" />
+        </EntitySet>
+        <EntitySet Name="salesOrders" EntityType="Microsoft.NAV.salesOrder" />
+        <Singleton Name="me" Type="Microsoft.NAV.customer" />
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

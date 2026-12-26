@@ -10,6 +10,9 @@ npm run check      # lint, types, tests with coverage, build, size, package, pag
 npm run mutation   # changes the core on purpose: a test has to fail each time
 ```
 
+- `grammar/` holds the official files, byte for byte. `npm run grammar` makes `src/core/grammar-text.ts` from them.
+- `test/official/cases.json` holds a part of the official test cases. They and the grammar stand under the terms of OASIS: `LICENSE-OASIS.txt`.
+- A new mistake to be found is a new row in `test/tables/`.
 - Write the test first and see it fail.
 - `src/core/` uses neither Node nor the browser, and has no dependencies.
 - Pull requests are small and do one thing. CI has to pass.

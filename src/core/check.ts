@@ -1,36 +1,31 @@
-/** One thing found in the text. Lines and columns start at 1; columns count UTF-16 units. */
-export interface Finding {
-  line: number;
-  column: number;
-  message: string;
+import type { Finding } from './finding.ts';
+import type { Match, Names } from './match.ts';
+import type { Metadata } from './metadata.ts';
+import type { Kind } from './pieces.ts';
+import type { Service } from './services.ts';
+
+/** The longest query that is read, in UTF-16 units. Dataverse stops at 65,536 characters. */
+export const MAX_LENGTH = 65_536;
+
+export interface Options {
+  /** What the text is. Left out, it is told from the text itself: see SPEC.md. */
+  readonly as?: Kind | undefined;
+  /** Adds the limits this service documents. */
+  readonly service?: Service | undefined;
+  /** Checks the names in the query against this description. */
+  readonly metadata?: Metadata | undefined;
+  /** The entity set the options belong to, when the query has no path. */
+  readonly from?: string | undefined;
+  /** Reads the text by the letter of the grammar: no leniency for blanks and unencoded characters. */
+  readonly strict?: boolean | undefined;
 }
 
-/** The longest text that is read, in UTF-16 units. */
-export const MAX_LENGTH = 5_000_000;
+/** Checks a query: a URL, its options, or a filter on its own. Findings stand in the order of the text. */
+export function check(_query: string, _options: Options = {}): Finding[] {
+  throw new Error('Not written yet.');
+}
 
-/** Finds blanks at the end of lines. */
-export function check(text: string): Finding[] {
-  if (text.length > MAX_LENGTH) {
-    throw new RangeError(`The text is longer than ${MAX_LENGTH} characters.`);
-  }
-  const findings: Finding[] = [];
-  let line = 1;
-  let column = 1;
-  let blanksFrom = 0;
-  for (const unit of `${text}\n`) {
-    if (unit === '\n') {
-      if (blanksFrom > 0) findings.push({ line, column: blanksFrom, message: 'Blank at line end' });
-      line += 1;
-      column = 1;
-      blanksFrom = 0;
-      continue;
-    }
-    if (unit === ' ' || unit === '\t') {
-      if (blanksFrom === 0) blanksFrom = column;
-    } else if (unit !== '\r') {
-      blanksFrom = 0;
-    }
-    column += unit.length;
-  }
-  return findings;
+/** Matches a text against one rule of the official OData grammar, by the letter. */
+export function matchRule(_rule: string, _text: string, _names?: Names): Match {
+  throw new Error('Not written yet.');
 }

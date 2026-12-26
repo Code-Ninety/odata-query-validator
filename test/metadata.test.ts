@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs';
+import * as fc from 'fast-check';
+import { describe, expect, test } from 'vitest';
+import { readMetadata } from '../src/core/metadata.ts';
+
+const file = (name: string) => readFileSync(`test/metadata/${name}.xml`, 'utf8');
+const wrap = (inside: string) =>
+  `<edmx:Edmx xmlns:edmx="e"><edmx:DataServices><Schema Namespace="N" Alias="A">${inside}</Schema></edmx:DataServices></edmx:Edmx>`;
+
+describe('what is read', () => {
+  test('sets, types and members', () => {
+    const { sets, types } = readMetadata(file('business-central'));
+    expect([...sets]).toEqual([
+      ['companies', 'Microsoft.NAV.company'],
+      ['customers', 'Microsoft.NAV.customer'],
+      ['salesOrders', 'Microsoft.NAV.salesOrder'],
+      ['me', 'Microsoft.NAV.customer'],
+    ]);
+    const customer = types.get('Microsoft.NAV.customer');
+    expect(customer?.open).toBe(false);
+    expect(customer?.members.get('balanceDue')).toEqual({
+      kind: 'property',
+      type: 'Edm.Decimal',
+      collection: false,
+    });
+    expect(customer?.members.get('salesOrders')).toEqual({
+      kind: 'navigation',
+      type: 'Microsoft.NAV.salesOrder',
+      collection: true,
+    });
+    expect(customer?.members.get('blocked')?.type).toBe('Microsoft.NAV.customerBlocked');
+  });
+
+  test('inherited members, whatever stands first', () => {
+    const { types } = readMetadata(file('dataverse'));
+    expect([...(types.get('Microsoft.Dynamics.CRM.account')?.members.keys() ?? [])]).toContain(
+      'createdon',
+    );
+    expect(types.get('Microsoft.Dynamics.CRM.expando')?.open).toBe(true);
+  });
+
+  test('complex types, other prefixes, single quotes, character references', () => {
+    const xml = `<x:Edmx xmlns:x='e' xmlns:y='f'><x:DataServices><y:Schema Namespace='N'>
+      <y:ComplexType Name='T'><y:Property Name='a&#x62;&amp;' Type='Edm.String'/></y:ComplexType>
+      </y:Schema></x:DataServices></x:Edmx>`;
+    expect([...(readMetadata(xml).types.get('N.T')?.members.keys() ?? [])]).toEqual(['ab&']);
+  });
+
+  test('comments, CDATA and annotations are passed over', () => {
+    const xml = wrap(
+      '<!-- <EntityType Name="No"/> --><Annotation><String><![CDATA[<EntityType Name="No"/>]]></String></Annotation><EntityType Name="Yes"/>',
+    );
+    expect([...readMetadata(xml).types.keys()]).toEqual(['N.Yes']);
+  });
+});
+
+describe('hostile documents', () => {
+  test('entities are refused, never expanded', () => {
+    const bomb = `<!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;">]>${wrap('')}`;
+    expect(() => readMetadata(bomb)).toThrow(/line 1.*document type/i);
+    const outside = `<!DOCTYPE x SYSTEM "file:///etc/passwd">${wrap('')}`;
+    expect(() => readMetadata(outside)).toThrow(SyntaxError);
+    expect(() => readMetadata(wrap('<EntityType Name="&secret;"/>'))).toThrow(/&secret;/);
+  });
+
+  test.each([
+    ['nothing', ''],
+    ['no XML', 'hello'],
+    ['JSON', '{"$Version": "4.0"}'],
+    ['a sign-in page', '<!doctype html><html><body>Sign in</body></html>'],
+    ['another document', '<a/>'],
+    ['cut off', wrap('').slice(0, -12)],
+    ['crossed tags', wrap('<EntityType Name="a"></Wrong>')],
+    ['an attribute twice', wrap('<EntityType Name="a" Name="b"/>')],
+    ['an open attribute', wrap('<EntityType Name="a/>')],
+    ['a second root', `${wrap('')}<a/>`],
+  ])('%s is refused with its place', (_, xml) => {
+    expect(() => readMetadata(xml)).toThrow(SyntaxError);
+    expect(() => readMetadata(xml)).toThrow(/line \d+, column \d+/i);
+  });
+
+  test('names of JavaScript are names like others', () => {
+    const { types } = readMetadata(
+      wrap(
+        '<EntityType Name="constructor"><Property Name="__proto__" Type="Edm.String"/></EntityType>',
+      ),
+    );
+    expect(types.get('N.constructor')?.members.has('__proto__')).toBe(true);
+    expect(types.has('constructor')).toBe(false);
+  });
+
+  test('types that inherit from each other in a circle do not hang', () => {
+    const xml = wrap(
+      '<EntityType Name="a" BaseType="N.b"/><EntityType Name="b" BaseType="A.a"><Property Name="p" Type="Edm.Date"/></EntityType>',
+    );
+    expect(readMetadata(xml).types.get('N.a')?.members.has('p')).toBe(true);
+  });
+
+  test('deep nesting does not crash', () => {
+    const deep = wrap(`${'<Annotation>'.repeat(100_000)}${'</Annotation>'.repeat(100_000)}`);
+    expect(() => {
+      try {
+        readMetadata(deep);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+      }
+    }).not.toThrow();
+  });
+
+  test('twenty thousand types are read within two seconds', () => {
+    const type = (n: number) =>
+      `<EntityType Name="t${n}" BaseType="N.t${n - 1}"><Property Name="p${n % 50}" Type="Edm.String"/></EntityType>`;
+    const xml = wrap(
+      Array.from({ length: 20_000 }, (_, n) => type(n % 50 === 0 ? n + 1e6 : n)).join(''),
+    );
+    const before = performance.now();
+    expect(readMetadata(xml).types.size).toBe(20_000);
+    expect(performance.now() - before).toBeLessThan(2000);
+  });
+
+  test('any text gives a description or a SyntaxError', async () => {
+    const part = fc.constantFrom(
+      '<',
+      '>',
+      '/',
+      '"',
+      '&',
+      ';',
+      '=',
+      ' ',
+      'a',
+      '<!--',
+      '-->',
+      '<![CDATA[',
+      ']]>',
+      '<?',
+      '?>',
+      '<Schema',
+      ' Name="a"',
+      '&#x;',
+      '&#1114112;',
+    );
+    await fc.assert(
+      fc.property(fc.array(part), (parts) => {
+        try {
+          readMetadata(parts.join(''));
+        } catch (error) {
+          expect(error).toBeInstanceOf(SyntaxError);
+        }
+      }),
+    );
+  });
+});
