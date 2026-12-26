@@ -1,5 +1,6 @@
 import type { Finding } from './finding.ts';
-import type { Match, Names } from './match.ts';
+import { odataGrammar } from './grammar.ts';
+import { type Match, match, type Names } from './match.ts';
 import type { Metadata } from './metadata.ts';
 import type { Kind } from './pieces.ts';
 import type { Service } from './services.ts';
@@ -26,6 +27,6 @@ export function check(_query: string, _options: Options = {}): Finding[] {
 }
 
 /** Matches a text against one rule of the official OData grammar, by the letter. */
-export function matchRule(_rule: string, _text: string, _names?: Names): Match {
-  throw new Error('Not written yet.');
+export function matchRule(rule: string, text: string, names?: Names): Match {
+  return match(odataGrammar(), rule, text, names === undefined ? {} : { names });
 }
