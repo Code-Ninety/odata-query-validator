@@ -28,7 +28,7 @@ class Depth {
 
 function splitsAt(query: string, place: number, depth: Depth): boolean {
   if (query[place] !== '&') return false;
-  if (SURELY.test(query.slice(place, place + 80))) return true;
+  if (depth.quote !== '' && SURELY.test(query.slice(place, place + 80))) return true;
   return !depth.open && query[place - 1] !== '&' && query[place + 1] !== '&';
 }
 

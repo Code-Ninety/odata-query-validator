@@ -1,0 +1,20 @@
+/** The system query options of OData 4.01 and of its extensions, without the `$`. */
+export const SYSTEM_OPTIONS: readonly string[] = [
+  'apply',
+  'compute',
+  'count',
+  'deltatoken',
+  'expand',
+  'filter',
+  'format',
+  'id',
+  'index',
+  'levels',
+  'orderby',
+  'schemaversion',
+  'search',
+  'select',
+  'skip',
+  'skiptoken',
+  'top',
+];
