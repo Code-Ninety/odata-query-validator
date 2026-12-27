@@ -1,5 +1,7 @@
 # OData query validator for Business Central, Dataverse and SAP
 
+[![Tests](https://github.com/Code-Ninety/odata-query-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/Code-Ninety/odata-query-validator/actions/workflows/ci.yml) [![Security](https://github.com/Code-Ninety/odata-query-validator/actions/workflows/security.yml/badge.svg)](https://github.com/Code-Ninety/odata-query-validator/actions/workflows/security.yml)
+
 This tool checks an OData query before you send it: it marks the exact character that is wrong and says in plain words what to write instead.
 
 It is for people who write OData 4 filters and URLs in Power Automate, Excel, Postman, AL or JavaScript and get back "Bad Request" or "syntax error". You need Node.js 22 or newer. It has no other dependencies, needs no account and sends your query nowhere.
@@ -114,6 +116,13 @@ npm run official
 
 This score covers right or wrong and the place. The committee has no cases for the explanations, the suggested fixes or the limits of Business Central and Dataverse. Those are covered by [our own tests](https://github.com/Code-Ninety/odata-query-validator/tree/main/test).
 
+Machines check every change, and [anyone can read the runs](https://github.com/Code-Ninety/odata-query-validator/actions):
+
+- More than 2,600 tests, on Linux, macOS and Windows with Node.js 22, 24 and 26. They cover 99% of the lines.
+- The 1,054 official cases, on every system.
+- The browser page in Chrome: it works and sends nothing.
+- CodeQL, a search for secrets in the whole history, and an audit of the tools for known holes.
+
 ## What it does not do
 
 - It does not run the query. A query without mistakes can still return nothing, or be refused because of your permissions. To run one, use Postman or your browser.
@@ -123,7 +132,7 @@ This score covers right or wrong and the place. The committee has no cases for t
 - It does not read Power Automate expressions. Put a real value where `@{...}` stands.
 - It does not check request bodies, and it does not look up names inside `$apply` and `$search`.
 - A service can have limits it does not document. The tool cannot know those.
-- It has been run on macOS with Node.js 24 and in Chrome so far, not yet on Windows or Linux.
+- The browser page has been tried in Chrome only.
 
 ## How it works
 
