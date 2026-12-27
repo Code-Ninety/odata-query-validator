@@ -55,7 +55,9 @@ function list(reader: Reader, opener: string, start: number): Expression {
 function lambda(reader: Reader, operator: Name): Lambda {
   reader.accept('(');
   if (reader.accept(')')) return { operator };
-  const variable = reader.name(reader.take() as Token);
+  const token = reader.take();
+  if (token === undefined) return { operator };
+  const variable = reader.name(token);
   reader.accept(':');
   const body = expression(reader);
   reader.accept(')');
