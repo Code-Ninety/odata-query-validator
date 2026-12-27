@@ -15,12 +15,18 @@ const LETTERS = [
 const ANY_LANGUAGE = `identifierLeadingCharacter =/ ${LETTERS}\nidentifierCharacter =/ ${LETTERS}`;
 
 let lenient: Grammar | undefined;
-let session: { readonly strict: boolean; left: number } | undefined;
+interface Session {
+  readonly strict: boolean;
+  left: number;
+  /** What has been read before: one piece is asked about several times. */
+  readonly known: Map<string, Match>;
+}
+let session: Session | undefined;
 
 /** Runs `work` with one count of steps for all its matches. */
 export function withReading<T>(strict: boolean, work: () => T): T {
   if (session !== undefined) return work();
-  session = { strict, left: MAX_STEPS };
+  session = { strict, left: MAX_STEPS, known: new Map() };
   try {
     return work();
   } finally {
@@ -33,7 +39,12 @@ export function isStrict(): boolean {
 }
 
 export function read(rule: string, text: string): Match {
-  return matchChain(rule, text, readWhole) ?? readWhole(rule, text);
+  const key = `${rule} ${text}`;
+  const known = session?.known.get(key);
+  if (known !== undefined) return known;
+  const match = matchChain(rule, text, readWhole) ?? readWhole(rule, text);
+  session?.known.set(key, match);
+  return match;
 }
 
 function readWhole(rule: string, text: string): Match {
