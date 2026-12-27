@@ -94,6 +94,11 @@ describe('operators', () => {
 
 describe('brackets', () => {
   rows([
+    ['$filter=(a eq «§» 1', '"§" cannot stand here. Expected: a value or a name.'],
+    [
+      "$filter=(a eq 1 «§» (b eq 'c'",
+      '"§" cannot stand here. Expected: an operator such as eq or and or ")".',
+    ],
     ['$filter=(a eq 1«»', '")" is missing: the "(" at character 9 is still open.'],
     ['$filter=(a) and (b eq [1]«»', '")" is missing: the "(" at character 17 is still open.'],
     ['@p=[1,[2]«»', '"]" is missing: the "[" at character 4 is still open.'],
