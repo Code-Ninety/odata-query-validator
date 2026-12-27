@@ -53,7 +53,16 @@ export function read(rule: string, text: string): Match {
   return match;
 }
 
-function readWhole(rule: string, text: string): Match {
+/**
+ * Without its `$` an option may also be one of the service's own, so the grammar takes any value.
+ * Who writes `filter=Name = 5` means $filter: only strict takes it by the letter.
+ */
+const WITHOUT_DOLLAR =
+  /^(?:apply|compute|count|expand|filter|orderby|schemaversion|search|select|skip|top)=/i;
+
+function readWhole(asked: string, text: string): Match {
+  const meant = asked === 'queryOption' && !isStrict() && WITHOUT_DOLLAR.test(text);
+  const rule = meant ? 'systemQueryOption' : asked;
   if (!isStrict()) lenient ??= compileGrammar([...GRAMMAR_TEXTS, LENIENT]);
   const grammar = isStrict() ? odataGrammar() : (lenient as Grammar);
   const maxSteps = session?.left ?? MAX_STEPS;

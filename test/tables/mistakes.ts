@@ -170,6 +170,10 @@ export const errors: readonly Row[] = [
   ["$filter=Name eq '«@{»body()?['text']}'", 'placeholder', null],
   ['$filter=a eq 1 «?» 2', 'syntax', null],
   ['Customers«[»1]', 'syntax', null],
+  // The first mistake counts, whatever stands behind it
+  ['$filter=Price «,»eq 10M', 'syntax', null],
+  ["$filter=a ne «?» 1) and b eq 'x'", 'syntax', null],
+  ['$select=a« »b,,c', 'syntax', null],
 ];
 
 export const warnings: readonly Row[] = [

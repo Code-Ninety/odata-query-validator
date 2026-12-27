@@ -1,6 +1,7 @@
 import type { Finding } from './finding.ts';
 import { SYSTEM_OPTIONS } from './options-list.ts';
 import type { Piece } from './pieces.ts';
+import { read } from './reading.ts';
 import { URL_CONVENTIONS } from './sources.ts';
 
 const DOLLAR = /^\$/;
@@ -70,6 +71,7 @@ function ownOption(pieces: readonly Piece[], index: number, query: string): Find
   if (index > 0 || text.includes('=') || !next?.name.startsWith('$') || query[start - 1] === '?') {
     return [];
   }
+  if (read('resourcePath', text).outcome !== 'valid') return [];
   const message = 'A path is parted from its options by "?", not by "&".';
   return [
     { ...found, start: end, end: end + 1, message, fix: { start: end, end: end + 1, text: '?' } },
