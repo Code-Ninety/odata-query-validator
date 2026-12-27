@@ -10,7 +10,7 @@ import { checkNames } from './names.ts';
 import { MAX_DEPTH, outline } from './outline.ts';
 import { type Kind, type Piece, splitQuery } from './pieces.ts';
 import { read, TooComplex, withReading } from './reading.ts';
-import type { Service } from './services.ts';
+import { checkService, type Service } from './services.ts';
 
 /** The longest query that is read, in UTF-16 units. Dataverse stops at 65,536 characters. */
 export const MAX_LENGTH = 65_536;
@@ -37,9 +37,8 @@ function refuse(query: string, { from, metadata }: Options): void {
   if (query.length > MAX_LENGTH) {
     throw new RangeError(`The query is longer than ${MAX_LENGTH} characters.`);
   }
-  if (from === undefined) return;
-  if (metadata === undefined) throw new RangeError('"from" needs "metadata".');
-  if (!metadata.sets.has(from)) {
+  // Without metadata there is nothing for "from" to name.
+  if (from !== undefined && metadata !== undefined && !metadata.sets.has(from)) {
     throw new RangeError('The metadata has no entity set of the name given as "from".');
   }
 }
@@ -54,22 +53,32 @@ function judge(query: string, options: Options): Finding[] {
   if (pieces.length === 0) found.push(alone('unfinished', query.length, EMPTY));
   for (const piece of pieces) found.push(...explain(piece, query));
   found.push(...lint(pieces, query));
-  found.push(...beyondGrammar(pieces, options));
+  found.push(...beyondGrammar(pieces, query, options));
   return found;
 }
 
-/** What can only be asked about a piece that the grammar takes: names and the case of keywords. */
-function beyondGrammar(pieces: readonly Piece[], { metadata, from }: Options): Finding[] {
+/** What can only be asked about a piece that the grammar takes: names, limits of a service, case of keywords. */
+function beyondGrammar(pieces: readonly Piece[], query: string, options: Options): Finding[] {
+  const { metadata, from, service } = options;
   const taken = (piece: Piece) => read(piece.rule, piece.text).outcome !== 'invalid';
   const found: Finding[] = [];
   const outlines = pieces.filter((piece) => OUTLINED.has(piece.rule) && taken(piece)).map(outline);
   for (const option of outlines) found.push(...caseWarnings(option));
+  if (service !== undefined) found.push(...checkService(service, query, outlines));
   if (metadata === undefined) return found;
   const path = pieces.find((piece) => !OUTLINED.has(piece.rule));
   if (path === undefined || taken(path)) {
     found.push(...checkNames(path, outlines, metadata, from));
   }
   return found;
+}
+
+/** In the order of the text. A service's own word on the case of a name replaces the general one. */
+function ordered(found: readonly Finding[]): Finding[] {
+  const service = found.filter(({ code }) => code === 'dataverse-option-case');
+  const named = new Set(service.map(({ start }) => start));
+  const kept = found.filter(({ code, start }) => code !== 'lower-case' || !named.has(start));
+  return kept.sort((a, b) => a.start - b.start).slice(0, MOST);
 }
 
 /** Checks a query: a URL, its options, or a filter on its own. Findings stand in the order of the text. */
@@ -83,7 +92,7 @@ export function check(query: string, options: Options = {}): Finding[] {
   }
   try {
     const found = withReading(options.strict === true, () => judge(query, options));
-    return found.sort((a, b) => a.start - b.start).slice(0, MOST);
+    return ordered(found);
   } catch (error) {
     if (!(error instanceof TooComplex)) throw error;
     const message = 'This query takes more steps to read than are allowed. It was not judged.';

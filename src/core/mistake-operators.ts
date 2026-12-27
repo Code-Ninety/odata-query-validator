@@ -50,7 +50,7 @@ const WORDS: Readonly<Record<string, string>> = {
   'is not': 'ne',
 };
 const BLANKS = /\s+/g;
-const LEFT = /([\w./]+)\s*$/;
+const LEFT = /(?<![\w./])([\w./]+)\s*$/;
 const RIGHT = /^\s*('(?:[^']|'')*'|[\w.-]+)/;
 
 /** `like` and `contains` are functions in OData. */

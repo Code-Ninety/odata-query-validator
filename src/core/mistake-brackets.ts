@@ -47,7 +47,7 @@ export const extraBracket: Family = (context) => {
   return error(context, 'extra-bracket', [extra, extra + 1], message, { text: '' });
 };
 
-const LIST = /(?<=\sin\s+)(?![([@\s])[^()]+?(?=\s+(?:and|or)\b|\)|$)/i;
+const LIST = /(?<=\sin\s{1,20})(?![([@\s])[^()]+?(?=\s{1,20}(?:and|or)\b|\)|$)/i;
 
 export const listBrackets: Family = (context) => {
   const found = findBare(context, LIST, ({ index }) => index <= context.next + 1);
@@ -59,7 +59,7 @@ export const listBrackets: Family = (context) => {
 };
 
 /** A comma with no item behind it, or before it. */
-const EMPTY = /(?<=,\s*),|,(?=\s*(?:[);]|$))|(?<=^|[=(]),/;
+const EMPTY = /,(?<=,\s*,)|,(?=\s*(?:[);]|$))|(?<=^|[=(]),/;
 
 export const emptyItem: Family = (context) => {
   const found = findBare(context, EMPTY);
