@@ -12,7 +12,7 @@ readMetadata(xml): Metadata            // throws SyntaxError with line and colum
 matchRule(rule, text, names?): Match   // one rule of the grammar, by the letter
 ```
 
-The types stand in `src/core/*.ts`. Places are UTF-16 units from 0; messages count characters from 1. `check` throws a RangeError for more than 65,536 units, an unknown `from`, or `from` without `metadata`; wrong text never throws. At most 100 findings. Sorted by `start`. A piece gives at most one `error` by the grammar; names and service limits are looked up only in pieces the grammar takes.
+The types stand in `src/core/*.ts`. Places are UTF-16 units from 0; messages count characters from 1. `check` throws a RangeError for more than 65,536 units, or an unknown `from`; wrong text never throws. `from` without `metadata` is ignored by `check` (the command and the MCP tool refuse it). At most 100 findings. Sorted by `start`. A piece gives at most one `error` by the grammar; names and service limits are looked up only in pieces the grammar takes.
 
 Command, exit codes and options: `HELP` in `src/command.ts`. For each finding it prints the query, `^` under the wrong part, `error: ` or `warning: ` and the message, then `  try: ` with the query after the fix and `  source: `. Control and direction characters are printed as `·`; at most 120 characters around the mistake are shown. MCP: one tool, `check_odata_query`, with the same options (`metadata` as text) and `{ valid, findings }` as the answer; `valid` means no error.
 
@@ -49,7 +49,7 @@ A suggestion is the nearest name, ignoring case: at most 2 changes and at most a
 
 ## Hostile input
 
-- The match keeps its own queue: no recursion over the input. 10,000,000 steps for one call of `check`, trials of fixes included, then `too-complex`.
+- The match keeps its own queue: no recursion over the input. 5,000,000 steps for one call of `check`, trials of fixes included, then `too-complex` (first 10,000,000: a worst case then took 12 to 21 seconds).
 - Metadata: at most 50,000,000 units; own reader without recursion; no document type declarations, only the five named entities and character references. Files for the command: UTF-8, size limits.
 - No regular expression runs over input in more than even time. Names from input are kept in `Map` and `Set`, never as keys of plain objects.
 - Nothing from the input is run, opened or fetched. Error messages hold no paths and no metadata beyond names.

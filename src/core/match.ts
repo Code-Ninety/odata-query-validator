@@ -16,7 +16,7 @@ export type Match =
   /** The text needed more steps than allowed. Nothing is known about it. */
   | { readonly outcome: 'too-complex' };
 
-export const MAX_STEPS = 10_000_000;
+export const MAX_STEPS = 5_000_000;
 
 /** A rule that was called at one place: where it can end, and who waits for that. */
 interface Call {
