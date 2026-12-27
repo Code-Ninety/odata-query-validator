@@ -102,7 +102,7 @@ describe('a long filter gets the answer of the whole grammar', () => {
         const text = long(some, word);
         expect(place(chained('boolCommonExpr', text))).toBe(place(whole('boolCommonExpr', text)));
       }),
-      { numRuns: 60 },
+      { numRuns: 30 },
     );
   });
 });

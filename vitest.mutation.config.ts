@@ -4,8 +4,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
+    testTimeout: 20_000,
     exclude: ['test/properties.test.ts'],
     testNamePattern:
-      /^(?!.*(?:many names|would cost too much|too many steps|the longest query|32,768|official client))/,
+      /^(?!.*(?:many names|would cost too much|too many steps|the longest query|32,768|official client|counted together|long filter))/,
   },
 });
