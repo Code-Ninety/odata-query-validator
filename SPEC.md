@@ -55,7 +55,7 @@ A suggestion is the nearest name, ignoring case: at most 2 changes and at most a
 - The match keeps its own queue: no recursion over the input. 5,000,000 steps for one call of `check`, trials of fixes included, then `too-complex`. The slowest text found takes about 5 seconds, a $search of 65,000 characters; all others stay below 3.
 - Metadata: at most 50,000,000 units, and 2,000,000 members with the inherited ones, because each type holds those of its base types; own reader without recursion; a description of OData 2 or 3 is refused; no document type declarations, only the five named entities and character references. Files for the command: UTF-8, size limits.
 - No regular expression runs over input in more than even time. Names from input are kept in `Map` and `Set`, never as keys of plain objects.
-- Nothing from the input is run, opened or fetched. Error messages hold no paths and no metadata beyond names.
+- Nothing from the input is run, opened or fetched. Error messages hold no metadata beyond names, and no path but the one that was typed.
 
 ## What it does not do
 
