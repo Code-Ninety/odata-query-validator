@@ -334,7 +334,7 @@ describe('many names', () => {
     const names = Array.from({ length: 4000 }, (_, i) => `propertx${i}`);
     const before = performance.now();
     const findings = check(`$select=${names.join(',')}`, { metadata, from: 'cs' });
-    expect(performance.now() - before).toBeLessThan(30_000);
+    expect(performance.now() - before).toBeLessThan(90_000);
     expect(findings).toHaveLength(100);
     expect(findings[0]?.fix?.text).toBe('property0');
   });

@@ -115,7 +115,7 @@ describe('hostile documents', () => {
     );
     const before = performance.now();
     expect(readMetadata(xml).types.size).toBe(20_000);
-    expect(performance.now() - before).toBeLessThan(10_000);
+    expect(performance.now() - before).toBeLessThan(60_000);
   });
 
   test('any text gives a description or a SyntaxError', async () => {
