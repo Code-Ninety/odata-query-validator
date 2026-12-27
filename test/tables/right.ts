@@ -35,6 +35,8 @@ export const right: readonly string[] = [
   '$skiptoken=ü',
   "note=it's&$top=1",
   "/People/O'Neil",
+  "$expand=Manager($search=Daniel's)",
+  "?note=(it's)",
   "$filter=geo.intersects(Place,geography'SRID=4326;Polygon((1 1,1 2,2 2,1 1))')",
   '$apply=groupby((statuscode),aggregate($count as count))',
   '$apply=filter(Amount gt 5)/groupby((Region),aggregate(Amount with sum as Total))&$orderby=Total',

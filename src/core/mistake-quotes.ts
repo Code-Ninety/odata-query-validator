@@ -29,43 +29,47 @@ function otherQuotes(context: Context, pattern: RegExp, code: string): ReturnTyp
 export const doubleQuotes: Family = (context) => otherQuotes(context, DOUBLE, 'double-quotes');
 export const curlyQuotes: Family = (context) => otherQuotes(context, CURLY, 'curly-quotes');
 
-/** What stands before a text. By the grammar a quote elsewhere is a sign like others. */
-const BEFORE_TEXT = /[(=,\s]$/;
 const SYSTEM_NAME = /^[$@]/;
 const NO_TEXTS: ReadonlySet<string> = new Set(['search', 'skiptoken', 'deltatoken', 'id']);
+const SEARCH = /search(?:=|%3D)/i;
+const OPENS = /\(/g;
+const CLOSES = /\)/g;
 
-/** Whether a quote that the grammar takes was meant to open a text. */
-function meansText({ piece, query, option, valid }: Context, place: number): boolean {
-  if (!valid) return true;
-  const own = piece.rule === 'queryOption' && !SYSTEM_NAME.test(piece.name);
-  return !(own || NO_TEXTS.has(option)) && BEFORE_TEXT.test(query.slice(place - 1, place));
+function count(text: string, pattern: RegExp): number {
+  return [...text.matchAll(pattern)].length;
 }
 
-const LETTER = /^[\p{L}\p{N}]/u;
+/**
+ * Whether a single quote belongs to a text. The grammar takes some that do not, such as `O'Neil`
+ * in a path or a search. Inside a bracket, a text was meant.
+ */
+function meansText({ piece, bare, option, valid, valueFrom }: Context, place: number): boolean {
+  if (!valid) return true;
+  const own = piece.rule === 'queryOption' && !SYSTEM_NAME.test(piece.name);
+  const before = bare.slice(valueFrom, place);
+  const inSearch = SEARCH.test(before.slice(before.lastIndexOf(';') + 1));
+  if (own || NO_TEXTS.has(option) || inSearch) return false;
+  return count(before, OPENS) > count(before, CLOSES);
+}
+
 const TEXT = /'[^']*'?|"[^"]*"?/g;
 
-/** A single quote that was never closed, or an apostrophe inside a text. */
+/** A single quote that was never closed. */
 export const openQuote: Family = (context) => {
   const { query, from, to } = context;
-  const texts = [...query.slice(from, to).matchAll(TEXT)].filter(([text]) => text.startsWith("'"));
-  const last = texts.at(-1);
+  const last = [...query.slice(from, to).matchAll(TEXT)].findLast(([text]) => text.startsWith("'"));
   if (last === undefined || (last[0].length > 1 && last[0].endsWith("'"))) return undefined;
-  if (!meansText(context, from + last.index)) return undefined;
-  for (const { index, 0: text } of texts.slice(0, -1)) {
-    const close = from + index + text.length - 1;
-    if (!LETTER.test(query.slice(close + 1, close + 3))) continue;
-    const message = "An apostrophe inside a text is written twice: ''.";
-    const fix = { start: close, end: close + 1, text: "''" };
-    if (helps(context, fix)) return error(context, 'apostrophe', [close, close + 1], message, fix);
-  }
+  const place = from + last.index;
+  if (!meansText(context, place)) return undefined;
   const message =
     "This text has no closing quote. An apostrophe inside a text is written twice: ''.";
-  return error(context, 'unclosed-text', [from + last.index, to], message);
+  return error(context, 'unclosed-text', [place, to], message);
 };
 
+const LETTER = /^[\p{L}\p{N}]/u;
 const OPERATOR_NEXT = /^(?:and|or|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|mod|asc|desc)\b/i;
 
-/** `'O'Brien' or Name eq 'D'Arc'`: two apostrophes, so every quote finds a partner. */
+/** `'O'Brien'`: behind the quote that ends the text stands a letter, and no operator. */
 export const splitText: Family = (context) => {
   const { query, cursor } = context;
   const next = query.slice(cursor, cursor + 8);
