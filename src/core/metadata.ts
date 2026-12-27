@@ -5,6 +5,8 @@ import { readXml } from './xml.ts';
 export interface Metadata {
   /** Entity sets and singletons, with the full name of their type. */
   readonly sets: ReadonlyMap<string, string>;
+  /** Functions and actions that are called without a set, such as `WhoAmI`. */
+  readonly imports: ReadonlySet<string>;
   /** By full name; a schema's alias is replaced by its namespace. */
   readonly types: ReadonlyMap<string, StructuredType>;
 }
@@ -27,6 +29,9 @@ export interface Member {
 /** The longest document that is read, in UTF-16 units. */
 export const MAX_METADATA = 50_000_000;
 
+/** Every type holds the members of its base types too: this many in all, and no more. */
+const MOST_MEMBERS = 2_000_000;
+
 /** A schema's alias is replaced by its namespace. */
 function fullName(name: string, aliases: ReadonlyMap<string, string>): string {
   const dot = name.lastIndexOf('.');
@@ -48,7 +53,8 @@ function chainOf(name: string, csdl: Csdl, built: ReadonlyMap<string, Structured
   return chain;
 }
 
-function build(name: string, csdl: Csdl, built: Map<string, StructuredType>): void {
+/** Builds a type whose base type is built, and tells how many members it has. */
+function build(name: string, csdl: Csdl, built: Map<string, StructuredType>): number {
   const declared = csdl.types.get(name) as Declared;
   const base = built.get(fullName(declared.base ?? '', csdl.aliases));
   const members = new Map(base?.members);
@@ -56,6 +62,7 @@ function build(name: string, csdl: Csdl, built: Map<string, StructuredType>): vo
     members.set(member, { ...written, type: fullName(written.type, csdl.aliases) });
   }
   built.set(name, { name, members, open: declared.open || base?.open === true });
+  return members.size;
 }
 
 /**
@@ -68,10 +75,19 @@ export function readMetadata(xml: string): Metadata {
   }
   const csdl = new Csdl();
   readXml(xml, csdl);
+  if (csdl.old) {
+    throw new SyntaxError('This describes a service of OData 2 or 3. Only OData 4 is read.');
+  }
   const types = new Map<string, StructuredType>();
+  let members = 0;
   for (const name of csdl.types.keys()) {
-    for (const next of chainOf(name, csdl, types).reverse()) build(next, csdl, types);
+    for (const next of chainOf(name, csdl, types).reverse()) {
+      members += build(next, csdl, types);
+      if (members > MOST_MEMBERS) {
+        throw new RangeError('The types of the $metadata document inherit too many members.');
+      }
+    }
   }
   const sets = [...csdl.sets].map(([set, type]) => [set, fullName(type, csdl.aliases)] as const);
-  return { sets: new Map(sets), types };
+  return { sets: new Map(sets), imports: csdl.imports, types };
 }

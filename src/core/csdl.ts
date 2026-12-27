@@ -8,12 +8,18 @@ export interface Declared {
   readonly open: boolean;
 }
 
+const OLD = /^[1-3]\./;
+const IMPORT = /^(?:Action|Function)Import$/;
 const COLLECTION = /^Collection\((.*)\)$/;
 
 /** Collects what the elements of a CSDL document declare. */
 export class Csdl implements Handler {
   readonly types = new Map<string, Declared>();
   readonly sets = new Map<string, string>();
+  /** Functions and actions that are called like a set. */
+  readonly imports = new Set<string>();
+  /** An OData 2 or 3 service has another kind of description. */
+  old = false;
   readonly aliases = new Map<string, string>();
   private readonly path: string[] = [];
   private namespace = '';
@@ -23,7 +29,8 @@ export class Csdl implements Handler {
     const element = tag.slice(tag.indexOf(':') + 1);
     const parent = this.path.at(-1);
     this.path.push(element);
-    if (element === 'Schema') this.schema(attributes);
+    if (element === 'Edmx') this.old = OLD.test(attributes.get('Version') ?? '');
+    else if (element === 'Schema') this.schema(attributes);
     else if (parent === 'Schema') this.type(element, attributes);
     else if (parent === 'EntityContainer') this.set(element, attributes);
     else if (parent === 'EntityType' || parent === 'ComplexType') this.member(element, attributes);
@@ -62,6 +69,7 @@ export class Csdl implements Handler {
 
   private set(element: string, attributes: ReadonlyMap<string, string>): void {
     const name = attributes.get('Name');
+    if (name !== undefined && IMPORT.test(element)) this.imports.add(name);
     const type = attributes.get(element === 'Singleton' ? 'Type' : 'EntityType');
     if (name === undefined || type === undefined) return;
     if (element === 'EntitySet' || element === 'Singleton') this.sets.set(name, type);

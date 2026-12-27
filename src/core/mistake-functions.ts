@@ -1,5 +1,6 @@
 import { type Context, error, type Family, findBare } from './context.ts';
 import { FUNCTIONS } from './functions.ts';
+import { innerOptions } from './nested.ts';
 import { nearest } from './suggest.ts';
 import { quoted } from './words.ts';
 
@@ -10,11 +11,16 @@ const NOT_CALLS = /^(?:and|or|not|in|eq|ne|gt|ge|lt|le|has|add|sub|mul|div|mod|a
 const WITH_EXPRESSIONS: ReadonlySet<string> = new Set(['', 'filter', 'orderby', 'compute']);
 
 export const unknownFunction: Family = (context) => {
-  if (!WITH_EXPRESSIONS.has(context.option) || context.piece.rule !== inExpression(context)) {
-    return undefined;
-  }
+  if (context.piece.rule !== inExpression(context)) return undefined;
+  // In $expand and $select, functions stand only in the values of the options in brackets.
+  const inner = WITH_EXPRESSIONS.has(context.option)
+    ? undefined
+    : innerOptions(context).filter(({ name }) => WITH_EXPRESSIONS.has(name));
   const found = findBare(context, CALL, ({ 0: name, index }) => {
-    return index <= context.next && !(NOT_CALLS.test(name) || FUNCTIONS.has(name.toLowerCase()));
+    if (index > context.next || NOT_CALLS.test(name) || FUNCTIONS.has(name.toLowerCase())) {
+      return false;
+    }
+    return inner === undefined || inner.some((one) => one.valueFrom <= index && index < one.to);
   });
   if (found === undefined) return undefined;
   const [name] = found;
@@ -76,4 +82,21 @@ export const functionArguments: Family = (context) => {
   const count = fewest === most ? String(fewest) : `${fewest} to ${most}`;
   const message = `${found[0]} takes ${count} ${most === 1 ? 'value' : 'values'}.`;
   return error(context, 'function-arguments', [place, place + 1], message);
+};
+
+/** `any` and `all` whose bracket does not begin with a name and a colon. */
+const LAMBDA = /(?<=\/)(any|all)\((?!\s*\))(?!\s*[\p{L}_][\p{L}\p{N}_]*\s*(?::|%3A))/iu;
+const ARROW = /^\s{0,20}[A-Za-z_]\w{0,60}\s{0,20}(=>|->)/;
+
+export const lambdaVariable: Family = (context) => {
+  const found = findBare(context, LAMBDA);
+  if (found === undefined) return undefined;
+  const [opened, name = ''] = found;
+  const inside = found.index + opened.length;
+  if (inside > context.cursor) return undefined;
+  const message = `"${name}" needs a name for one entry and a colon, such as ${name}(x:x/Quantity gt 5).`;
+  const arrow = ARROW.exec(context.bare.slice(inside, inside + 120));
+  if (arrow === null) return error(context, 'lambda-variable', [inside, inside], message);
+  const end = inside + arrow[0].length;
+  return error(context, 'lambda-variable', [end - 2, end], message, { text: ':' });
 };

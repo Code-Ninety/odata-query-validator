@@ -30,7 +30,8 @@ const COMPARISONS: ReadonlySet<string> = new Set(['eq', 'ne', 'gt', 'ge', 'lt', 
 function compared(walk: Walk, scope: Scope, field: Expression, value: Expression): Finding[] {
   if (field.kind !== 'path' || field.lambda !== undefined) return [];
   const [type, names] = begin(field, scope);
-  const { member } = follow(walk, type, names);
+  // An unknown name is reported where the path itself is looked at.
+  const { member } = follow({ ...walk, advice: { count: 0 } }, type, names);
   if (member === undefined || member.collection) return [];
   const values = value.kind === 'list' ? value.items : [value];
   const name = names.map(({ text }) => text).join('/');
@@ -77,7 +78,7 @@ export function expressionNames(walk: Walk, root: Expression, scope: Scope): Fin
     if (expression.kind === 'path') findings.push(...path(walk, expression, at, waiting));
     else {
       findings.push(...comparison(walk, expression, at));
-      for (const child of inside(expression)) waiting.push([child, at]);
+      for (const child of inside(expression).toReversed()) waiting.push([child, at]);
     }
   }
   return findings;

@@ -1,7 +1,7 @@
 import { expressionNames } from './expression-names.ts';
 import type { Finding } from './finding.ts';
 import { follow, nameError, type Walk } from './lookup.ts';
-import type { Metadata, StructuredType } from './metadata.ts';
+import type { StructuredType } from './metadata.ts';
 import type { Item, Option } from './outline.ts';
 import { quoted } from './words.ts';
 
@@ -25,17 +25,17 @@ function item({ walk, type }: Level, option: string, { names, options }: Item): 
     const message = `${quoted(last.text)} is a field, not a relation. Put it into $select.`;
     return [nameError('not-a-relation', last, message)];
   }
-  return optionNames(walk.metadata, found.type, options);
+  return optionNames(walk, found.type, options);
 }
 
 /** The names in the options that stand side by side, for entries of one type. */
 export function optionNames(
-  metadata: Metadata,
+  { metadata, advice }: Pick<Walk, 'metadata' | 'advice'>,
   type: StructuredType | undefined,
   options: readonly Option[],
 ): Finding[] {
   const aliases = new Set(options.flatMap((option) => option.aliases.map(({ text }) => text)));
-  const walk: Walk = { metadata, aliases, through: false };
+  const walk: Walk = { metadata, advice, aliases, through: false };
   const scope = { type, it: type, variables: new Map<string, StructuredType | undefined>() };
   return options.flatMap((option) => {
     if (option.name.text.startsWith('@')) return [];

@@ -14,27 +14,53 @@ export function wordAt(query: string, place: number): string {
   return WORD.exec(query.slice(place, place + MOST + 1))?.[0] ?? '';
 }
 
-const BLANKS: ReadonlySet<string> = new Set(['" "', '"\t"', '"%20"', '"%09"']);
+/** Many things the grammar names one by one are one thing to a reader. The sign tells which. */
+const GROUPS: readonly (readonly [sign: string, words: string, members: RegExp])[] = [
+  [
+    '"$it"',
+    'a value or a name',
+    /^"(?:\$\w.*|[a-zA-Z.]+|[-+_@{['(0-9]|-INF)"$|^(?:alpha|digit|sp|htab)$/,
+  ],
+  ['"$filter"', 'an option such as $filter', /^"(?:\$?\w+|@)"$/],
+  ['"and"', 'an operator such as eq or and', /^"[a-z]{2,5}"$|^(?:sp|htab)$/],
+];
+/** What may go on a word or a number that has begun. Named only when there is nothing else. */
+const GOES_ON = /^(?:"[A-Fe._]"|alpha|digit|hexdig)$/;
+const ONE_DIGIT = /^"\d"$/;
+/** Said by another one already: a sign in its encoded form, a letter that is not in ASCII. */
+const SAID = /^(?:"%[0-9A-F]{2}"|identifier\w+)$/i;
 const KINDS: Readonly<Record<string, string>> = {
   digit: 'a digit',
   alpha: 'a letter',
   hexdig: 'a hexadecimal digit',
-  end: 'the end',
+  sp: 'a blank',
+  dquote: "'\"'",
 };
 
 function inWords(expected: string): string {
-  if (BLANKS.has(expected)) return 'a blank';
-  if (expected.startsWith('"')) return expected;
-  return KINDS[expected] ?? 'another character';
+  if (ONE_DIGIT.test(expected)) return 'a digit';
+  return expected.startsWith('"') ? expected : (KINDS[expected] ?? 'another character');
 }
 
 /** At most five of the things that could have stood there. */
 export function listed(expected: readonly string[]): string {
-  const words = [...new Set(expected.map(inWords))];
-  const end = words.indexOf('the end');
-  if (end >= 0) words.splice(end, 1);
-  const shown = words.slice(0, end >= 0 ? 4 : 5);
-  if (end >= 0) shown.push('the end');
+  let left = expected.filter((one) => !(one === 'end' || one === 'htab' || SAID.test(one)));
+  const words: string[] = [];
+  for (const [sign, group, members] of GROUPS) {
+    if (!left.includes(sign)) continue;
+    words.push(group);
+    left = left.filter((one) => !members.test(one));
+  }
+  // A name begins with a letter or "_"; it goes on with digits too.
+  if (left.includes('alpha') && left.includes('"_"') && !left.includes('digit')) {
+    words.push('a name');
+  }
+  const ends = expected.includes('end');
+  const others = left.filter((one) => !GOES_ON.test(one));
+  if (others.length > 0 || words.length > 0 || ends) left = others;
+  words.push(...left.map(inWords));
+  const shown = [...new Set(words)].slice(0, ends ? 4 : 5);
+  if (ends) shown.push('the end');
   const last = shown.pop() ?? '';
   return shown.length === 0 ? last : `${shown.join(', ')} or ${last}`;
 }

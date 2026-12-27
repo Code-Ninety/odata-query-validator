@@ -1,4 +1,5 @@
 import { type Context, error, type Family, findBare, span } from './context.ts';
+import { literalType } from './literals.ts';
 import { NEW_IN_4 } from './sources.ts';
 
 function old(context: Context, place: [number, number], message: string, text: string | undefined) {
@@ -20,6 +21,7 @@ const substringOf: Family = (context) => {
 };
 
 const TYPED = /(?<![\w./])(datetimeoffset|datetime|guid)'[^']*'/i;
+const DATE_ONLY = /^\d{4}-\d\d-\d\d$/;
 const ZONE = /(?:Z|[+-]\d\d:\d\d)$/i;
 
 const typed: Family = (context) => {
@@ -28,13 +30,15 @@ const typed: Family = (context) => {
   const place = span(found);
   const [, prefix = ''] = found;
   let value = context.query.slice(place[0] + prefix.length + 1, place[1] - 1);
-  if (prefix.toLowerCase() !== 'guid' && !ZONE.test(value)) value += 'Z';
-  const text = value.replace('+', '%2B');
+  const guid = prefix.toLowerCase() === 'guid';
+  if (!guid && DATE_ONLY.test(value)) value += 'T00:00:00';
+  if (!guid && !ZONE.test(value)) value += 'Z';
+  const text = literalType(value) === undefined ? undefined : value.replace('+', '%2B');
   const message = `${prefix}'...' is OData 2 and 3. Write the value without it and without quotes.`;
   return old(context, place, message, text);
 };
 
-const SUFFIX = /(?<![\w.'-])-?\d+(?:\.\d+)?[MLDF](?![\w'-])/i;
+const SUFFIX = /(?<![\w.'%-])-?\d+(?:\.\d+)?[MLDF](?![\w'-])/i;
 
 const suffix: Family = (context) => {
   const found = findBare(context, SUFFIX);

@@ -41,6 +41,32 @@ export const openQuote: Family = (context) => {
   return error(context, 'unclosed-text', [from + last.index, to], message);
 };
 
+const OPERATOR_NEXT = /^(?:and|or|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|mod|asc|desc)\b/i;
+
+/** `'O'Brien' or Name eq 'D'Arc'`: two apostrophes, so every quote finds a partner. */
+export const splitText: Family = (context) => {
+  const { query, cursor } = context;
+  const next = query.slice(cursor, cursor + 8);
+  if (query.charAt(cursor - 1) !== "'" || !LETTER.test(next) || OPERATOR_NEXT.test(next)) {
+    return undefined;
+  }
+  const fix = { start: cursor - 1, end: cursor, text: "''" };
+  if (!helps(context, fix)) return undefined;
+  const message = "An apostrophe inside a text is written twice: ''.";
+  return error(context, 'apostrophe', [cursor - 1, cursor], message, fix);
+};
+
+/** `''x''`, as it is written where the whole query is itself a text. */
+const DOUBLED = /(?<!')''(?!')[^']+''(?!')/;
+
+export const doubledQuotes: Family = (context) => {
+  const found = findBare(context, DOUBLED, (match) => atStop(context, match));
+  if (found === undefined) return undefined;
+  const message = "A text stands between single quotes, one on each side: 'x'.";
+  const text = context.query.slice(found.index + 1, found.index + found[0].length - 1);
+  return error(context, 'double-quotes', span(found), message, { text });
+};
+
 const INSIDE: readonly (readonly [code: string, pattern: RegExp, triplet: string, name: string])[] =
   [
     ['raw-ampersand', /&/, '%26', 'A "&"'],

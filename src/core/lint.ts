@@ -6,6 +6,8 @@ import { URL_CONVENTIONS } from './sources.ts';
 const DOLLAR = /^\$/;
 const TEXT = /'[^']*'/g;
 const PLUSES = /\++/g;
+/** The offset of a date and time. */
+const OFFSET = /(?<=T\d\d:\d\d(?::\d\d(?:\.\d{1,12})?)?)\+(?=\d\d:\d\d)/gi;
 
 /** A name of a system option as it is written, and as it is meant. */
 function optionName({ name, places }: Piece, seen: Set<string>): Finding[] {
@@ -35,21 +37,51 @@ function plus({ rule, places }: Piece, query: string): Finding[] {
   if (rule !== 'queryOption' && rule !== 'boolCommonExpr') return [];
   const from = places[0] as number;
   const value = query.slice(from, places.at(-1));
-  const findings: Finding[] = [];
+  const runs: [number, number][] = [];
   for (const text of value.matchAll(TEXT)) {
-    for (const run of text[0].matchAll(PLUSES)) {
-      const start = from + text.index + run.index;
-      const end = start + run[0].length;
-      const message = 'A server may read "+" as a blank. Write %2B for a plus sign.';
-      const fix = { start, end, text: '%2B'.repeat(run[0].length) };
-      findings.push({ severity: 'warning', code: 'raw-plus', start, end, message, fix });
-    }
+    for (const run of text[0].matchAll(PLUSES)) runs.push([text.index + run.index, run[0].length]);
   }
-  return findings;
+  const bare = value.replace(TEXT, (text) => 'q'.repeat(text.length));
+  for (const { index } of bare.matchAll(OFFSET)) runs.push([index, 1]);
+  return runs.map(([index, length]) => {
+    const start = from + index;
+    const end = start + length;
+    const message = 'A server may read "+" as a blank. Write %2B for a plus sign.';
+    const fix = { start, end, text: '%2B'.repeat(length) };
+    return { severity: 'warning', code: 'raw-plus', start, end, message, fix };
+  });
+}
+
+const MISPLACED = /^[?&$]+(?:\$|%24)?([a-z]+)$/i;
+
+/** A name that is taken for an option of the service's own, although it was meant otherwise. */
+function ownOption(pieces: readonly Piece[], index: number, query: string): Finding[] {
+  const { rule, name, text, places } = pieces[index] as Piece;
+  if (rule !== 'queryOption') return [];
+  const start = places[0] as number;
+  const end = places[name.length] as number;
+  const found = { severity: 'warning', code: 'own-option' } as const;
+  const meant = MISPLACED.exec(name)?.[1]?.toLowerCase();
+  if (meant !== undefined && !name.startsWith('$') && SYSTEM_OPTIONS.includes(meant)) {
+    const message = `This is read as an option of the service's own. Write $${meant} alone.`;
+    return [{ ...found, start, end, message }];
+  }
+  const next = pieces[index + 1];
+  if (index > 0 || text.includes('=') || !next?.name.startsWith('$') || query[start - 1] === '?') {
+    return [];
+  }
+  const message = 'A path is parted from its options by "?", not by "&".';
+  return [
+    { ...found, start: end, end: end + 1, message, fix: { start: end, end: end + 1, text: '?' } },
+  ];
 }
 
 /** What the grammar takes and not every service does. */
 export function lint(pieces: readonly Piece[], query: string): Finding[] {
   const seen = new Set<string>();
-  return pieces.flatMap((piece) => [...optionName(piece, seen), ...plus(piece, query)]);
+  return pieces.flatMap((piece, index) => [
+    ...optionName(piece, seen),
+    ...ownOption(pieces, index, query),
+    ...plus(piece, query),
+  ]);
 }

@@ -9,6 +9,7 @@ import {
   notListed,
   type Rule,
 } from './service-rules.ts';
+import { nearest } from './suggest.ts';
 import { everyExpression } from './walk.ts';
 
 const PAGE = `${DV}/filter-rows`;
@@ -68,10 +69,18 @@ const wildcard: Rule = (view) => {
   });
 };
 
+/** The function that a name without the namespace, or one slip away from it, was meant to be. */
+function queryFunction(written: string): string | undefined {
+  if (!written.startsWith(`${NAMESPACE}.`)) return QUERY_FUNCTIONS.get(written.toLowerCase());
+  const name = written.slice(NAMESPACE.length + 1);
+  const meant = QUERY_FUNCTIONS.get(name.toLowerCase()) ?? nearest(name, QUERY_FUNCTIONS.values());
+  return meant === name ? undefined : meant;
+}
+
 const functionName: Rule = (view) => {
   return inFilters(view).flatMap((one) => {
     if (one.kind !== 'call') return [];
-    const meant = QUERY_FUNCTIONS.get(one.name.text.toLowerCase());
+    const meant = queryFunction(one.name.text);
     if (meant === undefined) return [];
     const full = `${NAMESPACE}.${meant}`;
     const limit = error('dataverse-function-name', `Write the whole name: ${full}.`);
