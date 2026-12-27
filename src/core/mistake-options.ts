@@ -101,7 +101,7 @@ const wrongValue: Family = (context) => {
 
 /** A word behind a field that is neither a direction nor an operator. */
 const DIRECTION = /(?<=[\w)]\s+)[a-z]\w*/i;
-const DIRECTIONS = ['asc', 'desc', 'ascending', 'descending'];
+const DIRECTIONS = ['desc', 'asc', 'descending', 'ascending'];
 const NOT_DIRECTIONS = /^(?:and|or|not|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|divby|mod)$/i;
 
 const sortDirection: Family = (context) => {
