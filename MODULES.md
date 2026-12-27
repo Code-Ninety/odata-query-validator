@@ -1,31 +1,24 @@
-# Modules, in building order
+# How it is built
 
-Each one: read its part of SPEC.md and its test files, write the code, run its test, commit. The types and signatures in `src/core/` are fixed; a body that throws `Not written yet.` is yours. Sizes are lines of code, a guide and not a limit. Small helpers go into files of their own beside the module.
+`src/core/` is the checker. It uses neither Node nor the browser and has no dependencies. What it has to do stands in [SPEC.md](SPEC.md).
 
-Run one test file: `npx vitest run test/<name>.test.ts`. After each module also `npm run types && npm run lint`.
+| Step | Files | What they do |
+|---|---|---|
+| Grammar | `abnf-parse`, `abnf`, `first`, `grammar`, `grammar-text` | Read the official rules and turn them into numbered states |
+| Match | `match`, `chain`, `reading`, `depth` | Match a text against a rule: a queue, no recursion, one count of steps for a whole call |
+| Pieces | `parts`, `pieces`, `even`, `blanks`, `places` | Split the query at `?` and `&`, even out what a client encodes, drop blanks. For every character they keep its place in the query |
+| Mistakes | `mistakes`, `mistake-*`, `nested`, `context`, `suggest`, `words` | Say in plain words what is wrong. One small function for each kind; the first that answers wins, the grammar's own answer is last |
+| Tree | `tokens`, `reader`, `expressions`, `options-read`, `outline`, `walk` | Read a piece that is right into options, items and expressions |
+| Beyond the grammar | `lint`, `case` | Warnings for what the grammar takes and not every service does |
+| Names | `xml`, `csdl`, `metadata`, `names`, `path-names`, `option-names`, `expression-names`, `lookup`, `values` | Read a `$metadata` file and look up every name of the query in it |
+| Services | `services`, `service-rules`, `business-central`, `dataverse-*` | One function for each documented limit, with the page that states it |
 
-| # | Files | Interface | Test | Size |
-|---|---|---|---|---|
-| 1 | `abnf.ts`, `match.ts`, `matchRule` in `check.ts` | `compileGrammar(texts)`, `match(grammar, rule, text, { names, maxSteps })` | `abnf`, `official` | 300 |
-| 2 | `pieces.ts`, `check.ts` | `splitQuery(query, { as, strict })`, `check(query, options)` with the codes `syntax`, `unfinished`, `extra-space`, `line-break`, `too-deep`, `too-complex` | `pieces` | 300 |
-| 3 | `mistakes.ts` | `explain(piece, query)` | `mistakes` | 450 |
-| 4 | `outline.ts` | `outline(piece)`; the `lower-case` warning for operators and functions | `outline` | 350 |
-| 5 | `metadata.ts`, `names.ts` | `readMetadata(xml)`, `checkNames(path, options, metadata, from)` | `metadata`, `names` | 450 |
-| 6 | `services.ts` | `checkService(service, query, options)` | `services`, `properties` | 300 |
-| 7 | `command.ts`, `bin.ts`, `mcp/tools.ts`, `page/` | `run(args, around)`, the tool `check_odata_query`, the page | `command`, `mcp`, then `npm run check` | 350 |
+Around it: `command.ts` and `bin.ts` (the command), `mcp/` (the MCP server), `page/` (the page, one file), `options.ts` (what a caller wrote, checked) and `show.ts` (a finding as text).
 
-## Notes for each
+## How the match works
 
-**1. The match.** A trial that passes all of the committee's cases works like this, and is fast enough. Compile every rule into numbered states: literal, range, call of a rule, choice, end; repeat counts are written out as copies. Keep a queue of (state, call, place). A call is (rule, start place) and holds the ends found and the callers waiting; every (state, call, place) is done once. Two things bring the speed: when a call is the last thing in a rule and the called rule has no `names`, go on under the caller's own call; and skip a choice whose first character cannot fit. The first keeps 500 conditions under the step limit. `at` is the furthest place reached by a literal or range that matched, also in a reading that was given up. Compile `GRAMMAR_TEXTS` once, at first use. The core rules of RFC 5234 are there when a grammar does not define them. Left recursion and empty repeats must end.
+A call is a rule at a place. It holds the ends that were found and the callers that wait for them, so nothing is done twice and left recursion ends. Two things make it fast. When a call is the last thing in a rule, it goes on under the caller's own call. A choice whose first character cannot fit is skipped. A filter of more than 1,000 characters is matched condition by condition, because the grammar reads a chain of `and` and `or` in time that grows with the square of its length.
 
-**2. Pieces.** Whether a blank may be dropped is tried out: drop it, match again, keep it dropped when `at` moves on. Share one count of steps between all matches of a `check`. Count brackets and signs before anything else, for `too-deep`. A bracket count also finds what the grammar misses: a key segment (`keyPathLiteral`) can swallow `any(i:i`, so `Items/any(i:i/Q gt 5` is right by the letter; it is `missing-bracket` here (module 3).
+## Adding a rule
 
-**3. Mistakes.** One small function for each family (operators, quotes, brackets, functions, old syntax, options), asked in a fixed order with the piece and `at`; the first that answers wins, `syntax` is last. Test each fix by matching again. Function names and how many values they take stand in one table; a test may compare it with the grammar.
-
-**4. Outline.** The piece is known to be right, so read it by hand: operator precedence with loops, recursion only into brackets (at most 100 deep). `add`, `eq`, `and` are operators only after an operand; before one they are names.
-
-**5. Metadata.** Build the member lists of all types once, base types first, circles cut. The path starts at the first segment that names a set of the service, so that `/v2.0/.../companies(...)/customers` works. Unknown types and open types: say nothing.
-
-**6. Services.** A list of rules, each with code, severity, message and source; each rule is one function over the options. `or` in Business Central: the fields left and right of an `or` have to be one and the same field. `$schemaversion=2.1` allows `in` and nested functions. The list of Dataverse's own functions (`LastXDays`, `Between`, `In`, ...) is on the page `filter-rows`; take the names from there.
-
-**7. Ways in.** `server.ts` and `lines.ts` stay as they are. Limits for `read`: 200,000 bytes for a query, 4,000,000 for `--file`, 200,000,000 for metadata. The page shows text with `textContent` only. Set `size-budget.json` a little above the real sizes and give `.github/ISSUE_TEMPLATE/problem.yml` a field for the query. At the end `npm run mutation` in parts, at most two minutes each (`npx stryker run --mutate src/core/<file>.ts`).
+A mistake is a row in `test/tables/mistakes.ts` and a function in the `mistake-*` file of its kind. A limit of a service is a row in `test/tables/services.ts`, with its page, and a function in the file of that service.

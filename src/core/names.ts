@@ -56,9 +56,6 @@ function target(
   from: string | undefined,
 ): Target {
   const { metadata } = around;
-  if (from !== undefined && !metadata.sets.has(from)) {
-    throw new RangeError(`The $metadata document has no set ${quoted(from)}.`);
-  }
   if (path !== undefined) {
     return path.rule === 'odataRelativeUri' ? {} : firstSet(path, segments(path), around);
   }

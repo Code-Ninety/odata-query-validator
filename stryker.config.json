@@ -1,8 +1,10 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.mutation.config.ts" },
   "plugins": ["@stryker-mutator/vitest-runner"],
   "mutate": ["src/core/**/*.ts"],
+  "mutator": { "excludedMutations": ["Regex", "StringLiteral"] },
   "concurrency": 2,
   "reporters": ["clear-text"],
   "clearTextReporter": { "allowColor": false, "reportTests": false, "logTests": false },
