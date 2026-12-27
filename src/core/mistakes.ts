@@ -92,7 +92,9 @@ function plain(piece: Piece, query: string, at: number, expected: readonly strin
 function ask(families: readonly Family[], context: Context): Finding | undefined {
   for (const family of families) {
     const found = family(context);
-    if (found !== undefined) return found;
+    // What stands behind the grammar's own place is not the first mistake.
+    const first = found?.code === 'missing-bracket' || (found?.start ?? 0) <= context.next;
+    if (found !== undefined && first) return found;
   }
   return undefined;
 }

@@ -39,6 +39,7 @@ describe('what the messages say', () => {
     ['$filter=', ['Expected: a value or a name.']],
     ['$filter=Name eq  ', ['Expected: a value or a name.']],
     ['$select=', ['a name']],
+    ["$filter=a eq geometry'SRID=0;Point([1 2)'", ['Expected: a number.']],
     ["$filter=Name eq 'x' and", ['behind "and"']],
     ['$filter=Name eq 5;', ['Expected: a blank or the end.']],
     ['$expand=Lines(x)', ['an option such as $filter']],
@@ -53,6 +54,10 @@ describe('what the messages say', () => {
   test('no message speaks of characters it does not name', () => {
     for (const [marked] of errors)
       expect(says(mark(marked).query)).not.toContain('another character');
+  });
+
+  test('nor for a search', () => {
+    expect(says('$search=a}')).not.toContain('another character');
   });
 
   test('no message blames "=" behind the name of an option', () => {

@@ -129,6 +129,30 @@ describe('by the letter', () => {
   });
 });
 
+describe('without its "$" an option is judged like with it', () => {
+  test.each([
+    ["Customers?filter=Name = 'x'", 'symbol-operator'],
+    ['skip=-1', 'wrong-value'],
+    ['orderby=Name descendin', 'sort-direction'],
+    ['Customers?select=a,', 'empty-item'],
+    [`filter=${Array(200).fill('a eq 1').join(' and ')} and b > 1`, 'symbol-operator'],
+  ])('%s', (query, code) => {
+    expect(check(query)).toMatchObject([
+      { severity: 'warning', code: 'missing-dollar' },
+      { severity: 'error', code },
+    ]);
+  });
+
+  test('by the letter it is an option of the service', () => {
+    expect(check('?skip=-1', { strict: true })).toMatchObject([{ code: 'missing-dollar' }]);
+  });
+});
+
+test('no advice makes a path out of what is none', () => {
+  const [finding] = check('sap-client,10&$top=1');
+  expect(finding?.code).not.toBe('own-option');
+});
+
 describe('several mistakes', () => {
   test('each option is read on its own', () => {
     const found = check('$filter=a eq&$top=ten&$select=b&$skip=x');

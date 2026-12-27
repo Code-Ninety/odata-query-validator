@@ -135,12 +135,17 @@ test('strict finds everything the official grammar refuses, and nothing else', a
         );
         const place = 1 + (at % text.length);
         const changed = text.slice(0, place) + more + text.slice(place + 1);
-        const official = matchRule('queryOption', changed).outcome === 'valid';
+        const match = matchRule('queryOption', changed);
         const mine = check(changed, { strict: true, as: 'options' });
         // Two rules go beyond the grammar: brackets that a key segment would swallow, and "&", "#".
         const beyond = ['missing-bracket', 'extra-bracket', 'raw-hash'];
-        if (!official) expect(wrong(mine)).not.toEqual([]);
-        else expect(wrong(mine).filter(({ code }) => !beyond.includes(code))).toEqual([]);
+        if (match.outcome === 'invalid') {
+          const [first] = wrong(mine);
+          expect(first).toBeDefined();
+          // Never behind the place where the grammar stops; only a missing bracket stands at the end.
+          if (first === undefined || first.code === 'missing-bracket') return;
+          expect(changed.slice(match.at, first.start).trim()).toBe('');
+        } else expect(wrong(mine).filter(({ code }) => !beyond.includes(code))).toEqual([]);
       },
     ),
     { numRuns: 500 },

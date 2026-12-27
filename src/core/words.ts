@@ -21,6 +21,7 @@ const GROUPS: readonly (readonly [sign: string, words: string, members: RegExp])
     'a value or a name',
     /^"(?:\$\w.*|[a-zA-Z.]+|[-+_@{['(0-9]|-INF)"$|^(?:alpha|digit|sp|htab)$/,
   ],
+  ['"INF"', 'a number', /^(?:"-?INF"|"NaN"|"[-+.0-9]"|digit)$/],
   ['"$filter"', 'an option such as $filter', /^"(?:\$?\w+|@)"$/],
   ['"and"', 'an operator such as eq or and', /^"[a-z]{2,5}"$|^(?:sp|htab)$/],
 ];
@@ -28,7 +29,7 @@ const GROUPS: readonly (readonly [sign: string, words: string, members: RegExp])
 const GOES_ON = /^(?:"[A-Fe._]"|alpha|digit|hexdig)$/;
 const ONE_DIGIT = /^"\d"$/;
 /** Said by another one already: a sign in its encoded form, a letter that is not in ASCII. */
-const SAID = /^(?:"%[0-9A-F]{2}"|identifier\w+)$/i;
+const SAID = /^(?:"%[0-9A-F]{2}"|(?:identifier|searchchar|qchar)[\w-]*)$/i;
 const KINDS: Readonly<Record<string, string>> = {
   digit: 'a digit',
   alpha: 'a letter',
