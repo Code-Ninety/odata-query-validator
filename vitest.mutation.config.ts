@@ -5,6 +5,6 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
     exclude: ['test/properties.test.ts'],
-    testNamePattern: /^(?!.*(?:imports and many names|would cost too much))/,
+    testNamePattern: /^(?!.*(?:many names|would cost too much|too many steps))/,
   },
 });

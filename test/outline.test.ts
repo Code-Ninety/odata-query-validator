@@ -63,6 +63,22 @@ describe('expressions', () => {
     ["X.Y.In(PropertyName='a',PropertyValues=['b','c'])", "X.Y.In(text:'a', [text:'b', text:'c'])"],
     ['now() gt a', '(now() gt a)'],
     ['nullable eq trueName', '(nullable eq trueName)'],
+    ['a ne 1 and b ge 2 and c le 3', '(((a ne number:1) and (b ge number:2)) and (c le number:3))'],
+    ['a sub b divby 2 mod 3 lt 1', '((a sub ((b divby number:2) mod number:3)) lt number:1)'],
+    ["a has N.C'R' or b", "((a has other:N.C'R') or b)"],
+    ['-a mul 2 lt 1', '(((- a) mul number:2) lt number:1)'],
+    ['not not a eq 1', '((not (not a)) eq number:1)'],
+    ['- -a gt 1', '((- (- a)) gt number:1)'],
+    ['a in b', '(a in b)'],
+    ['a in (b) and (c) eq 1', '((a in [b]) and (c eq number:1))'],
+    ['a eq (b)', '(a eq b)'],
+    ['$root/cs(1)/name eq name', '($root/cs/name eq name)'],
+    ['Items/$count($filter=a eq 1) gt 1', '(Items/$count gt number:1)'],
+    ['Items(1)/name eq 1', '(Items(number:1) eq number:1)'],
+    ['any eq all', '(any eq all)'],
+    ['a eq [1,{"b":2,"c":[3]}] and d', '((a eq [number:1, [number:2, [number:3]]]) and d)'],
+    ["contains%28a,'b'%29 and c", "(contains(a, text:'b') and c)"],
+    ['inf/a eq true/b', '(inf/a eq true/b)'],
   ])('%s', (text, expected) => {
     expect(drawFilter(text)).toBe(expected);
   });
@@ -142,6 +158,19 @@ describe('options', () => {
       'n',
       'total',
     ]);
+  });
+
+  test('$apply inside $expand ends at its semicolon', () => {
+    const [item, next] = read(
+      '$expand=a($apply=groupby((b),aggregate(c with sum as d));$select=e;$filter=(f)),g',
+    ).items;
+    expect(item?.options.map(({ name, value }) => `${name.text}|${value}`)).toEqual([
+      '$apply|groupby((b),aggregate(c with sum as d))',
+      '$select|e',
+      '$filter|(f)',
+    ]);
+    expect(item?.options[0]?.aliases.map(({ text }) => text)).toEqual(['d']);
+    expect(next?.names.map(({ text }) => text)).toEqual(['g']);
   });
 
   test('others keep their value', () => {

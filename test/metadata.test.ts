@@ -152,7 +152,7 @@ describe('hostile documents', () => {
   });
 });
 
-describe('documents that would cost too much, or say another thing', () => {
+describe('a document that would cost too much', () => {
   const types = (count: number, one: (index: number) => string) =>
     `<Edmx><DataServices><Schema Namespace="N">${Array.from({ length: count }, (_, i) => one(i)).join('')}</Schema></DataServices></Edmx>`;
 
@@ -164,9 +164,50 @@ describe('documents that would cost too much, or say another thing', () => {
     );
     expect(() => readMetadata(xml)).toThrow(RangeError);
   });
+});
 
-  test('a description of OData 2 or 3 is refused with words', () => {
-    const xml = '<edmx:Edmx Version="1.0"><edmx:DataServices/></edmx:Edmx>';
-    expect(() => readMetadata(xml)).toThrow('OData 2 or 3');
+test('a description of OData 2 or 3 is refused with words', () => {
+  const xml = (version: string) =>
+    `<edmx:Edmx Version="${version}"><edmx:DataServices/></edmx:Edmx>`;
+  expect(() => readMetadata(xml('1.0'))).toThrow('OData 2 or 3');
+  expect(readMetadata(xml('4.0')).sets.size).toBe(0);
+});
+
+test('elements that name nothing, or something else, are passed over', () => {
+  const { sets, imports, types } = readMetadata(`<Edmx><DataServices><Schema>
+    <EntityType><Property Name="lost" Type="Edm.String"/></EntityType>
+    <EntityType Name="c"><Property Type="Edm.String"/><Key Name="k"><PropertyRef Name="r"/></Key>
+      <Property Name="a"/><Annotation Name="b" Type="Edm.String"/></EntityType>
+    <Term Name="t" Type="Edm.String"/><EnumType Name="e"><Member Name="m"/></EnumType>
+    <ComplexType Name="f"><Property Name="g" Type="Collection(.c)"/></ComplexType>
+    <EntityContainer><EntitySet EntityType="x"/><EntitySet Name="none"/><Singleton Name="me" Type=".c"/>
+      <Other Name="o" EntityType="x"/><FunctionImport/><FunctionImport Name="call" Function="x"/>
+      <EntitySet Name="cs" EntityType=".c"/></EntityContainer>
+  </Schema></DataServices></Edmx>`);
+  expect([...sets]).toEqual([
+    ['me', '.c'],
+    ['cs', '.c'],
+  ]);
+  expect([...imports]).toEqual(['call']);
+  expect([...types.keys()]).toEqual(['.c', '.f']);
+  expect([...(types.get('.c')?.members ?? [])]).toEqual([
+    ['a', { kind: 'property', type: '', collection: false }],
+  ]);
+  expect(types.get('.f')?.members.get('g')).toEqual({
+    kind: 'property',
+    type: '.c',
+    collection: true,
   });
+});
+
+test('a type is as open as its base type, and circles end', () => {
+  const { types } = readMetadata(`<Edmx><DataServices><Schema Namespace="N">
+    <EntityType Name="b" BaseType="N.a"><Property Name="y" Type="Edm.String"/></EntityType>
+    <EntityType Name="a" OpenType="true"><Property Name="x" Type="Edm.String"/></EntityType>
+    <EntityType Name="p" BaseType="N.q"/><EntityType Name="q" BaseType="N.p"/><EntityType Name="z" BaseType="N.lost"/>
+  </Schema></DataServices></Edmx>`);
+  expect(types.get('N.b')).toMatchObject({ name: 'N.b', open: true });
+  expect([...(types.get('N.b')?.members.keys() ?? [])]).toEqual(['x', 'y']);
+  expect(types.get('N.p')).toMatchObject({ open: false });
+  expect(types.get('N.z')?.members.size).toBe(0);
 });
