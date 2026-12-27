@@ -1,4 +1,5 @@
 import { compileGrammar, type Grammar } from './abnf.ts';
+import { matchChain } from './chain.ts';
 import { odataGrammar } from './grammar.ts';
 import { GRAMMAR_TEXTS } from './grammar-text.ts';
 import { MAX_STEPS, type Match, matchCounted } from './match.ts';
@@ -32,6 +33,10 @@ export function isStrict(): boolean {
 }
 
 export function read(rule: string, text: string): Match {
+  return matchChain(rule, text, readWhole) ?? readWhole(rule, text);
+}
+
+function readWhole(rule: string, text: string): Match {
   if (!isStrict()) lenient ??= compileGrammar([...GRAMMAR_TEXTS, ANY_LANGUAGE]);
   const grammar = isStrict() ? odataGrammar() : (lenient as Grammar);
   const maxSteps = session?.left ?? MAX_STEPS;
