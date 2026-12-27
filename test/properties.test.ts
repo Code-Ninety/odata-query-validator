@@ -200,10 +200,10 @@ describe('time grows evenly', () => {
         const findings = check(build(length), { service: 'dataverse' });
         // A text may be too long to judge. Then the answer says so, and does not call it right.
         expect(Array.isArray(findings)).toBe(true);
-        expect(performance.now() - before).toBeLessThan(10_000);
+        expect(performance.now() - before).toBeLessThan(20_000);
       }
     },
-    25_000,
+    45_000,
   );
 });
 

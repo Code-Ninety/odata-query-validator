@@ -7,3 +7,4 @@ reports/
 *.tgz
 .DS_Store
 .env*
+.vitest/
