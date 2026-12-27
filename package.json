@@ -1,6 +1,7 @@
 {
   "name": "odata-query-validator",
   "version": "0.1.0",
+  "mcpName": "io.github.Code-Ninety/odata-query-validator",
   "description": "Checks an OData query for Business Central, Dataverse or SAP and says what to change",
   "license": "MIT",
   "author": "Code Ninety <engineering@codeninety.com>",
