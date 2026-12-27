@@ -53,6 +53,7 @@ export const right: readonly string[] = [
   "Company('CRONUS International Ltd.')/Customer?$filter=City eq 'Miami'",
   'https://api.businesscentral.dynamics.com/v2.0/abc/Production/api/v2.0/companies(3fa85f64-5717-4562-b3fc-2c963f66afa6)/customers?$filter=balanceDue gt 1000&$top=5',
   "https://example.sap.com/sap/opu/odata4/sap/api/srvd_a2x/sap/salesorder/0001/SalesOrder('1')/_Item?$select=Material",
+  '/round(a=1,b=2)',
   '$metadata',
   'https://example.com/odata/$metadata',
   'Customers/$count?$filter=a eq 1',

@@ -18,8 +18,8 @@ export interface Context {
   readonly next: number;
   readonly valid: boolean;
   /**
-   * The query with the insides of quoted texts blanked out by `q`, and with encoded blanks as
-   * blanks, so that a pattern finds only what stands outside the texts. As long as the query.
+   * The query with the insides of quoted texts blanked out by `q`, and with encoded blanks,
+   * brackets and commas as such, so that a pattern finds only what stands outside the texts. As long as the query.
    */
   readonly bare: string;
 }
@@ -27,7 +27,13 @@ export interface Context {
 export type Family = (context: Context) => Finding | undefined;
 
 const QUOTED = /'[^']*'?|"[^"]*"?|%27(?:(?!%27)[^'])*(?:%27)?/g;
-const ENCODED_BLANK = /%(?:20|09)/g;
+/** Encoded signs, as long as before: the sign and two blanks. */
+const ENCODED = /%(?:20|09|28|29|2C)/gi;
+const SIGNS: ReadonlyMap<string, string> = new Map([
+  ['%28', '('],
+  ['%29', ')'],
+  ['%2C', ','],
+]);
 const BLANKS = /\s*/y;
 const DOLLAR = /^\$/;
 
@@ -59,7 +65,10 @@ export function contextOf(piece: Piece, query: string): Context {
     valid: match.outcome !== 'invalid',
     bare:
       query.slice(0, from) +
-      query.slice(from, to).replace(QUOTED, blankOut).replace(ENCODED_BLANK, '   ') +
+      query
+        .slice(from, to)
+        .replace(QUOTED, blankOut)
+        .replace(ENCODED, (sign) => (SIGNS.get(sign.toUpperCase()) ?? ' ').padEnd(3)) +
       query.slice(to),
   };
 }
