@@ -42,6 +42,7 @@ function place(text: string, { start, end }: Finding): HTMLElement {
 
 function item(text: string, finding: Finding): HTMLElement {
   const made = make('li');
+  made.className = finding.severity;
   made.append(place(text, finding), make('p', `${finding.severity}: ${finding.message}`));
   const { fix, source } = finding;
   if (fix !== undefined) {
