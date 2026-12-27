@@ -1,0 +1,40 @@
+{
+  "name": "OData Query Validator",
+  "organisation": "Code Ninety",
+  "account": "codeninety",
+  "repository": "Code-Ninety/odata-query-validator",
+  "homepage": "https://codeninety.com/services/microsoft-dynamics-365-partner",
+  "maintainer": "Code Ninety, Dynamics 365 consulting",
+  "licence": "MIT",
+  "short_text": "Checks an OData query for Business Central, Dataverse or SAP and says what to change",
+  "about": "A command, a page for the browser and a JavaScript library that check an OData 4 query before it is sent. It marks the exact character that is wrong and says in plain words what to write instead. It reads queries by the official OASIS grammar and agrees with all 1,054 official test cases. It can also report limits that Microsoft documents for Business Central and Dataverse, and check names against a $metadata file. It does not run the query and does not check OData 2. The code is under the MIT licence, the grammar is OASIS's and stays under its terms.",
+  "keywords": [
+    "OData",
+    "OData query",
+    "OData validator",
+    "OData filter",
+    "Business Central",
+    "Dataverse",
+    "Power Automate",
+    "Dynamics 365",
+    "SAP"
+  ],
+  "usage": "npx odata-query-validator \"balance > 1000 and city eq 'Berlin'\"",
+  "needs": ["Node.js 22 or newer", "An OData 4 query: a filter, its options or a whole URL"],
+  "package": "",
+  "npm_package": "odata-query-validator",
+  "image": "",
+  "sample_mode": "",
+  "smoke_tool": "",
+  "live_env": [],
+  "image_extras": [],
+  "sites": {
+    "pypi": false,
+    "npm": true,
+    "mcp_registry": false,
+    "dockerhub": false,
+    "anaconda": false,
+    "zenodo": true,
+    "codeberg": true
+  }
+}

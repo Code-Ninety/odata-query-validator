@@ -60,7 +60,7 @@ The spec promises plain words. The fallback said `Expected: "$these", another ch
 
 ## Numbers
 
-27 December 2026, Node 24.7 on macOS. The commands stand in `package.json`.
+27 December 2026, Node 24.7 on macOS, at the end of the review. `--page` came later: one test more, and the page is in the package, which is about 120,000 bytes now. The commands stand in `package.json`.
 
 | What | Command | Result |
 |---|---|---|
