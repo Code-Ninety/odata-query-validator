@@ -100,16 +100,24 @@ https://www.oasis-open.org/policies-guidelines/trademark for above guidance.
       </p>
       <label for="query">Your query</label>
       <textarea id="query" rows="4" spellcheck="false" placeholder="$filter=Name eq 'x'"></textarea>
-      <label for="service">Service</label>
-      <select id="service">
-        <option value="">Any OData 4 service</option>
-        <option value="business-central">Dynamics 365 Business Central</option>
-        <option value="dataverse">Dataverse</option>
-      </select>
-      <label for="metadata">Your $metadata file</label>
-      <input id="metadata" type="file" accept=".xml,text/xml,application/xml" />
-      <label for="from">Entity set, if the query has no path</label>
-      <input id="from" type="text" spellcheck="false" />
+      <div class="options">
+        <div>
+          <label for="service">Service</label>
+          <select id="service">
+            <option value="">Any OData 4 service</option>
+            <option value="business-central">Dynamics 365 Business Central</option>
+            <option value="dataverse">Dataverse</option>
+          </select>
+        </div>
+        <div>
+          <label for="metadata">Your $metadata file</label>
+          <input id="metadata" type="file" accept=".xml,text/xml,application/xml" />
+        </div>
+        <div>
+          <label for="from">Entity set, if there is no path</label>
+          <input id="from" type="text" spellcheck="false" />
+        </div>
+      </div>
       <p id="problem" role="alert"></p>
       <p id="summary" role="status"></p>
       <ol id="findings"></ol>
