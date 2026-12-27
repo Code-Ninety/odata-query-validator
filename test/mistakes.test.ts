@@ -39,6 +39,7 @@ describe('what the messages say', () => {
     ['$filter=', ['Expected: a value or a name.']],
     ['$filter=Name eq  ', ['Expected: a value or a name.']],
     ['$select=', ['a name']],
+    ["$filter=Name eq 'x' and", ['behind "and"']],
     ['$filter=Name eq 5;', ['Expected: a blank or the end.']],
     ['$expand=Lines(x)', ['an option such as $filter']],
     ['$select=a b', ['Expected: "/", ",", "(" or the end.']],

@@ -153,6 +153,7 @@ export const errors: readonly Row[] = [
   ['$orderby=Name «down»', 'sort-direction', null],
   ['$filter=a eq 1« »$top=5', 'option-separator', '$filter=a eq 1&$top=5'],
   ["$filter=Name eq 'x'«;»$top=5", 'option-separator', "$filter=Name eq 'x'&$top=5"],
+  ['Customers«»$top=1', 'option-separator', 'Customers?$top=1'],
   ['Customers?$top=1«?»$skip=2', 'option-separator', 'Customers?$top=1&$skip=2'],
   ['$expand=Lines($select=a« »$top=1)', 'expand-separator', '$expand=Lines($select=a;$top=1)'],
   ['$expand=Lines(«$filer»=a eq 1)', 'unknown-option', '$expand=Lines($filter=a eq 1)'],

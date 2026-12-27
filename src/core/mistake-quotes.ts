@@ -20,6 +20,18 @@ function otherQuotes(context: Context, pattern: RegExp, code: string): ReturnTyp
 export const doubleQuotes: Family = (context) => otherQuotes(context, DOUBLE, 'double-quotes');
 export const curlyQuotes: Family = (context) => otherQuotes(context, CURLY, 'curly-quotes');
 
+/** What stands before a text. By the grammar a quote elsewhere is a sign like others. */
+const BEFORE_TEXT = /[(=,\s]$/;
+const SYSTEM_NAME = /^[$@]/;
+const NO_TEXTS: ReadonlySet<string> = new Set(['search', 'skiptoken', 'deltatoken', 'id']);
+
+/** Whether a quote that the grammar takes was meant to open a text. */
+function meansText({ piece, query, option, valid }: Context, place: number): boolean {
+  if (!valid) return true;
+  const own = piece.rule === 'queryOption' && !SYSTEM_NAME.test(piece.name);
+  return !(own || NO_TEXTS.has(option)) && BEFORE_TEXT.test(query.slice(place - 1, place));
+}
+
 const LETTER = /^[\p{L}\p{N}]/u;
 const TEXT = /'[^']*'?|"[^"]*"?/g;
 
@@ -29,6 +41,7 @@ export const openQuote: Family = (context) => {
   const texts = [...query.slice(from, to).matchAll(TEXT)].filter(([text]) => text.startsWith("'"));
   const last = texts.at(-1);
   if (last === undefined || (last[0].length > 1 && last[0].endsWith("'"))) return undefined;
+  if (!meansText(context, from + last.index)) return undefined;
   for (const { index, 0: text } of texts.slice(0, -1)) {
     const close = from + index + text.length - 1;
     if (!LETTER.test(query.slice(close + 1, close + 3))) continue;
