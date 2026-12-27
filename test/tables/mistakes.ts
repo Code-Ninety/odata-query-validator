@@ -90,6 +90,11 @@ export const errors: readonly Row[] = [
   ],
   ['$filter=a eq 1«)»', 'extra-bracket', '$filter=a eq 1'],
   [
+    '$filter=Items/any(i:i/a eq 1 and i/b) and b eq 1«)»',
+    'extra-bracket',
+    '$filter=Items/any(i:i/a eq 1 and i/b) and b eq 1',
+  ],
+  [
     '$filter=Items/any(i:i/Quantity gt 5)«)»',
     'extra-bracket',
     '$filter=Items/any(i:i/Quantity gt 5)',

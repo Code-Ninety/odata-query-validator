@@ -1,4 +1,4 @@
-import { type Context, error, type Family, findBare, helps } from './context.ts';
+import { type Context, error, type Family, findBare, helps, isOpaque } from './context.ts';
 
 const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']' };
 
@@ -24,13 +24,18 @@ function balance({ bare, from, to }: Context): Balance {
   return { open, extra: -1 };
 }
 
+/** Behind an open quote that the grammar takes, a bracket is a sign like others. */
+function takesAnyBracket(context: Context): boolean {
+  const { bare, from, to } = context;
+  return isOpaque(context) || bare.slice(from, to).split("'").length % 2 === 0;
+}
+
 export const missingBracket: Family = (context) => {
   const { open, extra } = balance(context);
   const last = open.at(-1);
   if (extra >= 0 || last === undefined) return undefined;
   const { to, bare, valid, cursor } = context;
-  // Behind an open quote that the grammar takes, a bracket is a sign like others.
-  if (valid && bare.slice(context.from, to).split("'").length % 2 === 0) return undefined;
+  if (valid && takesAnyBracket(context)) return undefined;
   const closing = CLOSING[bare.charAt(last)] as string;
   const fix = { start: to, end: to, text: closing };
   if (!valid && cursor < to && !helps(context, fix)) return undefined;
@@ -47,7 +52,7 @@ export const missingBracket: Family = (context) => {
 
 export const extraBracket: Family = (context) => {
   const { extra, unfit } = balance(context);
-  if (extra < 0) return undefined;
+  if (extra < 0 || (context.valid && takesAnyBracket(context))) return undefined;
   if (unfit !== undefined) {
     const text = CLOSING[context.bare.charAt(unfit)] as string;
     const fits = `"${context.bare.charAt(unfit)}" at character ${unfit + 1}`;
