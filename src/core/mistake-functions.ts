@@ -64,6 +64,7 @@ function argumentsAt({ bare, to }: Context, open: number): Arguments | undefined
 }
 
 export const functionArguments: Family = (context) => {
+  if (context.piece.rule !== inExpression(context)) return undefined;
   let place = -1;
   let takes: readonly [number, number] = [0, 0];
   const found = findBare(context, CALL, ({ 0: name, index }) => {

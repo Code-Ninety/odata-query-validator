@@ -110,6 +110,9 @@ describe('percent-encoded by a client', () => {
       { code: 'symbol-operator', start: 27, end: 28, fix: { text: 'eq' } },
     ]);
     expect(check('$filter=Name%20eqq%205')).toMatchObject([{ code: 'word-operator' }]);
+    expect(check('$filter=tolower%28a%2cb%29 eq 1')).toMatchObject([
+      { code: 'function-arguments', start: 19 },
+    ]);
     expect(check('%24top=x')).toMatchObject([{ code: 'wrong-value', start: 7, end: 8 }]);
   });
 });
