@@ -16,23 +16,27 @@ const LONGEST = 128;
 
 /**
  * How many letters have to be changed, added or left out; more than `most` once that is sure.
- * Cells further than `most` from the diagonal cannot matter and are not filled.
+ * Cells further than `most` from the diagonal cannot matter: they hold `far`.
  */
 function changes(a: string, b: string, most: number): number {
   const far = most + 1;
-  let row = Array.from({ length: b.length + 1 }, (_, index) => Math.min(index, far));
+  if (Math.abs(a.length - b.length) > most) return far;
+  let row = Array.from({ length: b.length + 2 }, (_, index) => Math.min(index, far));
+  let next = row.slice().fill(far);
   for (let i = 1; i <= a.length; i += 1) {
-    const next = new Array<number>(b.length + 1).fill(far);
-    next[0] = Math.min(i, far);
-    let least = next[0];
-    for (let j = Math.max(1, i - most); j <= Math.min(b.length, i + most); j += 1) {
+    const from = Math.max(1, i - most);
+    const to = Math.min(b.length, i + most);
+    next[from - 1] = from === 1 ? Math.min(i, far) : far;
+    let least = next[from - 1] as number;
+    for (let j = from; j <= to; j += 1) {
       const swap = (row[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1);
-      const cell = Math.min(swap, (row[j] as number) + 1, (next[j - 1] as number) + 1);
-      next[j] = cell;
-      least = Math.min(least, cell);
+      next[j] = Math.min(swap, (row[j] as number) + 1, (next[j - 1] as number) + 1);
+      least = Math.min(least, next[j] as number);
     }
+    // The next line looks one cell further to the right.
+    next[to + 1] = far;
     if (least > most) return far;
-    row = next;
+    [row, next] = [next, row];
   }
   return row[b.length] as number;
 }
@@ -48,7 +52,6 @@ export function nearest(word: string, names: Iterable<string>): string | undefin
   let best: string | undefined;
   let fewest = most + 1;
   for (const name of all) {
-    if (Math.abs(name.length - word.length) > most) continue;
     const count = changes(wanted, name.toLowerCase(), most);
     if (count < fewest) {
       best = name;
