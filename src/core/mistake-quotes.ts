@@ -1,4 +1,13 @@
-import { atStop, type Context, error, type Family, findBare, helps, span } from './context.ts';
+import {
+  atStop,
+  type Context,
+  error,
+  type Family,
+  findBare,
+  helps,
+  inPath,
+  span,
+} from './context.ts';
 import { URL_CONVENTIONS } from './sources.ts';
 
 const DOUBLE = /"[^"]*"/;
@@ -104,14 +113,23 @@ function raw(context: Context, code: string, at: number, triplet: string, name: 
 
 /** `&` and `#` end a part of an address, even where the grammar would take them. */
 export const rawInText: Family = (context) => {
-  const { rule } = context.piece;
-  if (rule === 'resourcePath' || rule === 'odataUri') return undefined;
+  if (inPath(context)) return undefined;
   for (const [code, pattern, triplet, name] of INSIDE) {
     const at = insideText(context, pattern);
     if (at >= 0) return raw(context, code, at, triplet, name);
   }
   return undefined;
 };
+
+/** `/` parts a path, also inside a key. */
+export const slashInKey: Family = (context) => {
+  const at = inPath(context) ? insideText(context, SLASH) : -1;
+  if (at < 0) return undefined;
+  const message = 'A "/" in a key has to be written as %2F.';
+  const more = { text: '%2F', source: URL_CONVENTIONS };
+  return error(context, 'raw-slash', [at, at + 1], message, more);
+};
+const SLASH = /\//;
 
 export const badPercent: Family = (context) => {
   const at = insideText(context, PERCENT);

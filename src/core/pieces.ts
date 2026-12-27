@@ -24,7 +24,7 @@ export interface Piece {
 const ADDRESS = /^\s*https?:\/\//i;
 /** These have rules of their own for what may follow them. */
 const LATER_OPTION = /&(?:\$|%24)/;
-const SPECIAL = /^\$(?:metadata|batch|entity)\b/i;
+const SPECIAL = /^\/?\$(?:metadata|batch|entity)\b/i;
 const SYSTEM = [...SYSTEM_OPTIONS, 'inlinecount'].join('|');
 const OPTIONS = new RegExp(
   `^\\s*(?:\\?|(?:\\$|%24)(?!(?:it|root)\\b)[a-z]+(?![a-z/])|(?:@|%40)\\w+=|(?:${SYSTEM})=)`,
@@ -48,14 +48,14 @@ interface Plan {
 }
 
 function urlPlan(query: string): Plan {
+  const slash = query.startsWith('/') ? 1 : 0;
   if (SPECIAL.test(query)) {
-    return { path: { rule: 'odataRelativeUri', from: 0, to: query.length } };
+    return { path: { rule: 'odataRelativeUri', from: slash, to: query.length } };
   }
   const mark = questionMark(query);
   const to = mark < 0 ? query.length : mark;
   const address = ADDRESS.test(query);
-  const from = !address && query.startsWith('/') ? 1 : 0;
-  const path = { rule: address ? 'odataUri' : 'resourcePath', from, to };
+  const path = { rule: address ? 'odataUri' : 'resourcePath', from: slash, to };
   return mark < 0 ? { path } : { path, options: mark + 1 };
 }
 

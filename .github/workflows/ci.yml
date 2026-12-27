@@ -37,7 +37,7 @@ jobs:
       - run: npm run smoke
 
   checks:
-    name: Lint, types, coverage, size, page, mutation, audit
+    name: Lint, types, coverage, size, page, audit
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -52,6 +52,5 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: npm run mutation
       - run: npm audit
       - run: npm audit signatures

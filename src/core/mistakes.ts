@@ -21,6 +21,7 @@ import {
   openQuote,
   plusAsSpace,
   rawInText,
+  slashInKey,
   splitText,
 } from './mistake-quotes.ts';
 import type { Piece } from './pieces.ts';
@@ -43,6 +44,7 @@ const FAMILIES: readonly Family[] = [
   openQuote,
   splitText,
   rawInText,
+  slashInKey,
   badPercent,
   unknownFunction,
   lambdaVariable,

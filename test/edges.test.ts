@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { check, MAX_LENGTH, matchRule } from '../src/core/check.ts';
+import { tooDeepAt } from '../src/core/depth.ts';
 import { readMetadata } from '../src/core/metadata.ts';
 import { splitQuery } from '../src/core/pieces.ts';
 import { show } from './mark.ts';
@@ -184,5 +185,34 @@ describe('options, their values and what parts them', () => {
   test('the page of the rule goes along', () => {
     expect(check('$top=1;$skip=2')[0]?.source).toContain('part2-url-conventions');
     expect(check('$foo=1')[0]).not.toHaveProperty('fix');
+  });
+});
+
+describe('how deep brackets and signs stand inside each other', () => {
+  test.each([
+    ['('.repeat(100), -1],
+    ['('.repeat(101), 100],
+    ['['.repeat(101), 100],
+    ['not '.repeat(100), -1],
+    ['not '.repeat(101), 400],
+    ['- '.repeat(101), 200],
+    // Signs in front of an open bracket count as long as it is open.
+    ['(-'.repeat(50), -1],
+    ['(-'.repeat(51), 100],
+    [`${'- - ('.repeat(33)}(`, -1],
+    [`${'- - ('.repeat(33)}((`, 166],
+    // What is closed, or done with, does not.
+    ['(- -(a)) and [a] '.repeat(200), -1],
+    ['-a eq not b '.repeat(200), -1],
+    [')'.repeat(200), -1],
+    ['- (a) '.repeat(200) + '('.repeat(100), -1],
+    ['- (a)'.repeat(200) + '('.repeat(101), 1100],
+    // Texts hold no brackets, and a number may begin with a sign.
+    [`'${'('.repeat(200)}'`, -1],
+    [`"${'('.repeat(200)}"`, -1],
+    ['-1 '.repeat(200), -1],
+    ['nota '.repeat(200), -1],
+  ])('%s', (query, place) => {
+    expect(tooDeepAt(query)).toBe(place);
   });
 });

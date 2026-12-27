@@ -58,6 +58,8 @@ export const errors: readonly Row[] = [
   ],
   ["$filter=Name eq «''x''»", 'double-quotes', "$filter=Name eq 'x'"],
   ["$filter=Name eq 'A «&» B'", 'raw-ampersand', "$filter=Name eq 'A %26 B'"],
+  ["/Invoices('INV«/»001')", 'raw-slash', "/Invoices('INV%2F001')"],
+  ['Customers(a=«(»1))?$top=1', 'syntax', null],
   ["$filter=Name eq 'C«#»'", 'raw-hash', "$filter=Name eq 'C%23'"],
   ["$filter=Name eq '50«%» off'", 'bad-percent', "$filter=Name eq '50%25 off'"],
   ["$filter=Name eq '100«%»'", 'bad-percent', "$filter=Name eq '100%25'"],
