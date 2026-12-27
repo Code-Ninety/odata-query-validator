@@ -140,3 +140,49 @@ describe('names that look like options', () => {
     ).toEqual(expected);
   });
 });
+
+describe('options, their values and what parts them', () => {
+  test.each([
+    ['$expand=a($top=1;$skip=x)', 'wrong-value $expand=a($top=1;$skip=«x»)'],
+    ['$expand=a($levels=0)', 'wrong-value $expand=a($levels=«0»)'],
+    ['$index=x', 'wrong-value $index=«x»'],
+    ['$top=1 ; $skip=2', 'option-separator $top=1« ; »$skip=2'],
+    ['$expand=a($select=b , $top=1)', 'expand-separator $expand=a($select=b« , »$top=1)'],
+    ['$foo', 'unknown-option «$foo»'],
+    ['$top', 'unfinished $top«»'],
+    ['$expand=a($top=)', 'syntax $expand=a($top=«)»'],
+    ['$orderby=a down,b dsc', 'sort-direction $orderby=a «down»,b dsc'],
+    ['$orderby=a eq', 'unfinished $orderby=a eq«»'],
+    ['$filter=$top=5', 'syntax $filter=«$»top=5'],
+    // The first mistake counts.
+    ['$filter=a ! eq 1 $top=5', 'symbol-operator $filter=a «!» eq 1 $top=5'],
+    ['$expand=a($select=b§;$foo=1)', 'syntax $expand=a($select=b«§»;$foo=1)'],
+    ['$expand=a($select=b§;$top=x)', 'syntax $expand=a($select=b«§»;$top=x)'],
+    ['$orderby=a§,b down', 'syntax $orderby=a«§»,b down'],
+  ])('%s', (query, expected) => {
+    const [first] = check(query).filter(({ severity }) => severity === 'error');
+    expect(first && `${first.code} ${show(query, first)}`).toBe(expected);
+  });
+
+  test.each([
+    ['$foo=1', 'OData has no option "$foo".'],
+    ['$sort=a', 'OData has no option "$sort". Did you mean "$orderby"?'],
+    ['$index=x', '$index takes a whole number.'],
+    ['$expand=a($levels=x)', '$levels takes a whole number from 1, or max.'],
+    ['$orderby=a down', 'Behind the field stands "asc" or "desc", or a comma and the next field.'],
+    [
+      '$orderby=a dsc',
+      'Behind the field stands "asc" or "desc", or a comma and the next field. Write "desc".',
+    ],
+    ['$top=1;$skip=2', 'The options of a query are parted by "&".'],
+    ['Customers$top=1', 'A path is parted from its options by "?".'],
+    ['a eq 1 $top=1', 'The options of a query are parted by "&".'],
+  ])('%s: %s', (query, words) => {
+    expect(check(query)[0]?.message).toBe(words);
+  });
+
+  test('the page of the rule goes along', () => {
+    expect(check('$top=1;$skip=2')[0]?.source).toContain('part2-url-conventions');
+    expect(check('$foo=1')[0]).not.toHaveProperty('fix');
+  });
+});

@@ -60,12 +60,11 @@ export function innerOptions({ option, bare, from, valueFrom, to }: Context): Wr
     const level = levels.at(-1) as Level;
     if (!level.options) continue;
     const next = optionAt(bare, place, levels.length > 1);
-    if (level.open !== undefined && (next !== undefined || bare.charAt(place) === ';')) {
-      level.open.to = place;
-    }
+    if (next === undefined && bare.charAt(place) !== ';') continue;
+    if (level.open !== undefined) level.open.to = place;
+    level.open = next;
     if (next === undefined) continue;
     next.to = to;
-    level.open = next;
     found.push(next);
     place = next.valueFrom - 1;
   }
