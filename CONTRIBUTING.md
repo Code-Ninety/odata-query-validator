@@ -7,7 +7,9 @@ To change the code you need Node 22.18 or newer and Google Chrome (for the page 
 ```sh
 npm ci --ignore-scripts
 npm run check      # lint, types, tests with coverage, build, size, package, page
-npm run mutation   # changes the core on purpose: a test has to fail each time
+npm run mutation   # changes operators in the core on purpose: a test should fail each time (an hour or more;
+                   # for one file: npx stryker run --mutate src/core/even.ts)
+npm run official   # fetches the official test cases again and runs them
 ```
 
 - `grammar/` holds the official files, byte for byte. `npm run grammar` makes `src/core/grammar-text.ts` from them.
