@@ -8,17 +8,20 @@ import {
   missingBracket,
   missingSpace,
 } from './mistake-brackets.ts';
-import { functionArguments, unknownFunction } from './mistake-functions.ts';
+import { dates } from './mistake-dates.ts';
+import { functionArguments, lambdaVariable, unknownFunction } from './mistake-functions.ts';
 import { oldSyntax } from './mistake-old.ts';
-import { symbolOperator, wordOperator } from './mistake-operators.ts';
+import { dottedPath, misspeltOperator, symbolOperator, wordOperator } from './mistake-operators.ts';
 import { options } from './mistake-options.ts';
 import {
   badPercent,
   curlyQuotes,
+  doubledQuotes,
   doubleQuotes,
   openQuote,
   plusAsSpace,
   rawInText,
+  splitText,
 } from './mistake-quotes.ts';
 import type { Piece } from './pieces.ts';
 import { placeAfter } from './places.ts';
@@ -36,13 +39,19 @@ const FAMILIES: readonly Family[] = [
   ...options,
   doubleQuotes,
   curlyQuotes,
+  doubledQuotes,
   openQuote,
+  splitText,
   rawInText,
   badPercent,
   unknownFunction,
+  lambdaVariable,
   functionArguments,
+  ...dates,
   symbolOperator,
   wordOperator,
+  misspeltOperator,
+  dottedPath,
   plusAsSpace,
   listBrackets,
   emptyItem,
@@ -66,8 +75,10 @@ function plain(piece: Piece, query: string, at: number, expected: readonly strin
     const message = `The query ends too early.${wanted}`;
     return { severity: 'error', code: 'unfinished', start, end: start, message };
   }
-  const message = `${quoted(wordAt(query, start))} cannot stand here.${wanted}`;
-  const end = placeAfter(piece, at, query);
+  const word = wordAt(query, start);
+  const message = `${quoted(word)} cannot stand here.${wanted}`;
+  const until = Math.min(start + word.length, piece.places.at(-1) as number);
+  const end = Math.max(until, placeAfter(piece, at, query));
   return { severity: 'error', code: 'syntax', start, end, message };
 }
 

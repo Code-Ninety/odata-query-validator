@@ -35,6 +35,7 @@ export const refused: Readonly<Record<Service, readonly ServiceRow[]>> = {
     ["$filter=City eq 'x' «or» Name eq 'y'", 'error', 'bc-or-fields'],
     ["$filter=(City eq 'x' and No eq '1') «or» City eq 'y'", 'error', 'bc-or-fields'],
     ["contains(City,'x') «or» contains(Name,'x')", 'error', 'bc-or-fields'],
+    ["$filter=No eq '1' or (No eq '2' «or» Name eq 'x')", 'error', 'bc-or-fields'],
     ['customers?$expand=salesOrders($filter=a eq 1 «or» b eq 2)', 'error', 'bc-or-fields'],
     ['$filter=salesOrders/«any»(o:o/total gt 5)', 'error', 'bc-lambda'],
     ['$filter=Entry_No «in» (610, 612, 614)', 'warning', 'bc-in'],
@@ -50,6 +51,8 @@ export const refused: Readonly<Record<Service, readonly ServiceRow[]>> = {
     ['«$compute»=a mul 2 as b', 'error', 'dataverse-compute'],
     ['accounts?$expand=Account_Tasks(«$skip»=1)', 'error', 'dataverse-expand-option'],
     ['accounts?$expand=Account_Tasks(«$count»=true)', 'error', 'dataverse-expand-option'],
+    ['accounts?$expand=Account_Tasks(«$levels»=2)', 'error', 'dataverse-expand-option'],
+    ['accounts?$expand=Account_Tasks(«$search»=blue)', 'error', 'dataverse-expand-option'],
     [
       'accounts?$expand=Account_Tasks($filter=subject eq «@p1»)&@p1=1',
       'error',
@@ -66,6 +69,11 @@ export const refused: Readonly<Record<Service, readonly ServiceRow[]>> = {
     ["$filter=endswith(name,«'value%25'»)", 'error', 'dataverse-wildcard'],
     [
       "$filter=«LastXDays»(PropertyName='createdon',PropertyValue=7)",
+      'error',
+      'dataverse-function-name',
+    ],
+    [
+      "$filter=«Microsoft.Dynamics.CRM.LastXDay»(PropertyName='createdon',PropertyValue=7)",
       'error',
       'dataverse-function-name',
     ],
@@ -86,6 +94,9 @@ export const taken: Readonly<Record<Service, readonly string[]>> = {
     "https://localhost:7048/BC240/ODataV4/Company('CRONUS International Ltd.')/Customer?$filter=City eq 'Miami'",
     '$filter=Entry_No gt 610 and Entry_No lt 615',
     '$schemaversion=2.1&$filter=EntryNo in (610, 612, 614)',
+    '$schemaversion=2.2&$filter=EntryNo in (610, 612, 614)',
+    '$filter=$it/No eq 1 or No eq 2',
+    '$filter=No eq @a or No eq @b&@a=1&@b=2',
     "$filter=Country_Region_Code eq 'ES' and Payment_Terms_Code eq '14 DAYS'",
     "$filter=Country_Region_Code eq 'ES' or Country_Region_Code eq 'US'",
     "$filter=(City eq 'a' or City eq 'b') and (No eq '1' or No eq '2')",

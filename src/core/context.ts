@@ -1,7 +1,6 @@
 import { dropBlanks } from './blanks.ts';
-import { even } from './even.ts';
 import type { Finding, Fix } from './finding.ts';
-import type { Piece } from './pieces.ts';
+import { evenedPart, type Piece } from './pieces.ts';
 import { isStrict, read } from './reading.ts';
 
 /** A piece that is being looked at. Every place is a place in the query. */
@@ -19,21 +18,23 @@ export interface Context {
   readonly next: number;
   readonly valid: boolean;
   /**
-   * The query with the insides of quoted texts blanked out by `q`, so that a pattern finds only
-   * what stands outside them. As long as the query.
+   * The query with the insides of quoted texts blanked out by `q`, and with encoded blanks as
+   * blanks, so that a pattern finds only what stands outside the texts. As long as the query.
    */
   readonly bare: string;
 }
 
 export type Family = (context: Context) => Finding | undefined;
 
-const QUOTED = /'[^']*'?|"[^"]*"?/g;
+const QUOTED = /'[^']*'?|"[^"]*"?|%27(?:(?!%27)[^'])*(?:%27)?/g;
+const ENCODED_BLANK = /%(?:20|09)/g;
 const BLANKS = /\s*/y;
 const DOLLAR = /^\$/;
 
 function blankOut(found: string): string {
-  const quote = found.charAt(0);
-  const closed = found.length > 1 && found.endsWith(quote);
+  const written = found.startsWith('%') ? '%27' : found.charAt(0);
+  const quote = written === '%27' ? "'" : written;
+  const closed = found.length >= 2 * written.length && found.endsWith(written);
   const inside = 'q'.repeat(found.length - (closed ? 2 : 1));
   return `${quote}${inside}${closed ? quote : ''}`;
 }
@@ -56,7 +57,10 @@ export function contextOf(piece: Piece, query: string): Context {
     cursor,
     next: BLANKS.lastIndex,
     valid: match.outcome !== 'invalid',
-    bare: query.slice(0, from) + query.slice(from, to).replace(QUOTED, blankOut) + query.slice(to),
+    bare:
+      query.slice(0, from) +
+      query.slice(from, to).replace(QUOTED, blankOut).replace(ENCODED_BLANK, '   ') +
+      query.slice(to),
   };
 }
 
@@ -65,14 +69,19 @@ export function helps({ piece, query, from, to, cursor }: Context, fix: Fix): bo
   if (query.slice(fix.start, fix.end) === fix.text || fix.start < from || fix.end > to)
     return false;
   const changed = query.slice(from, fix.start) + fix.text + query.slice(fix.end, to);
-  const inPath = piece.rule === 'resourcePath' || piece.rule === 'odataUri';
   const strict = isStrict();
-  const raw = even(changed, 0, changed.length, { strict, options: !inPath });
+  const raw = evenedPart(changed, piece.rule, { from: 0, to: changed.length }, strict);
   const evened = strict ? raw : dropBlanks(piece.rule, raw, []);
   const match = read(piece.rule, evened.text);
   if (match.outcome !== 'invalid') return true;
   const grown = fix.text.length - (fix.end - fix.start);
   return (evened.places[match.at] ?? 0) - grown > cursor - from;
+}
+
+/** Whether what stands before `place` can stand on its own. */
+export function readsUpTo({ piece, query, from }: Context, place: number): boolean {
+  const { text } = evenedPart(query, piece.rule, { from, to: place }, isStrict());
+  return read(piece.rule, text).outcome === 'valid';
 }
 
 /** An error over `start` to `end`. The fix is left out where it does not help. */

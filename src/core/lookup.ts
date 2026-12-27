@@ -14,8 +14,10 @@ export function nameError(
   return { severity: 'error', code, start, end, message, ...fix };
 }
 
-function unknown(name: Name, type: StructuredType, extra: ReadonlySet<string>): Finding {
-  const meant = nearest(name.text, [...type.members.keys(), ...extra]);
+function unknown(name: Name, type: StructuredType, { aliases, advice: left }: Walk): Finding {
+  left.count -= 1;
+  const known = left.count < 0 ? [] : [...type.members.keys(), ...aliases];
+  const meant = nearest(name.text, known);
   const short = type.name.slice(type.name.lastIndexOf('.') + 1);
   const advice = meant === undefined ? '' : ` Did you mean "${meant}"?`;
   const message = `${quoted(short)} has no field ${quoted(name.text)}.${advice}`;
@@ -30,8 +32,14 @@ export interface Found {
   readonly type?: StructuredType | undefined;
 }
 
+/** How often a nearest name is still looked for: with thousands of names that takes long. */
+export interface Advice {
+  count: number;
+}
+
 export interface Walk {
   readonly metadata: Metadata;
+  readonly advice: Advice;
   /** Names made by `as`. */
   readonly aliases: ReadonlySet<string>;
   /** Whether a collection may be passed through, as in $select and $expand. */
@@ -48,7 +56,7 @@ function step(walk: Walk, type: StructuredType, name: Name, next: Name | undefin
   const member = type.members.get(name.text);
   if (member === undefined) {
     const silent = type.open || walk.aliases.has(name.text);
-    return silent ? {} : { finding: unknown(name, type, walk.aliases) };
+    return silent ? {} : { finding: unknown(name, type, walk) };
   }
   if (member.collection && !walk.through && isField(next)) {
     const message = `${quoted(name.text)} holds many entries. Ask them with any or all: ${name.text}/any(x:x/...).`;

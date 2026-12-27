@@ -31,6 +31,8 @@ export interface Options {
   readonly strict?: boolean | undefined;
 }
 
+const PLACEHOLDER =
+  'Power Automate fills in "@{...}" before it sends the query. Check the query with a value in its place.';
 const EMPTY = "The query is empty. Write a filter such as Name eq 'x', or options such as $top=5.";
 
 function refuse(query: string, { from, metadata }: Options): void {
@@ -52,6 +54,10 @@ function judge(query: string, options: Options): Finding[] {
   const found = [...findings];
   if (pieces.length === 0) found.push(alone('unfinished', query.length, EMPTY));
   for (const piece of pieces) found.push(...explain(piece, query));
+  const placeholder = query.indexOf('@{');
+  if (placeholder >= 0 && found.some(({ severity }) => severity === 'error')) {
+    return [{ ...alone('placeholder', placeholder, PLACEHOLDER), end: placeholder + 2 }];
+  }
   found.push(...lint(pieces, query));
   found.push(...beyondGrammar(pieces, query, options));
   return found;

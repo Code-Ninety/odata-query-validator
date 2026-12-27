@@ -36,9 +36,11 @@ const compute = onNames((option) => {
   return error('dataverse-compute', 'select-columns', 'Dataverse does not take $compute.');
 });
 
+const NOT_IN_EXPAND: ReadonlySet<string> = new Set(['skip', 'count', 'search', 'levels']);
+
 const inExpand = onNames((option, depth) => {
   const name = key(option);
-  if (depth === 0 || !(name === 'skip' || name === 'count')) return undefined;
+  if (depth === 0 || !NOT_IN_EXPAND.has(name)) return undefined;
   const message = `Dataverse does not take $${name} inside $expand.`;
   return error('dataverse-expand-option', 'join-tables', message);
 });

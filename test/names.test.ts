@@ -165,3 +165,31 @@ test('names are looked up only when the grammar takes the query', () => {
   );
   expect(codes).toEqual(['symbol-operator']);
 });
+
+describe('imports and many names', () => {
+  const metadata = readMetadata(
+    `<Edmx><DataServices><Schema Namespace="N"><EntityType Name="c">${Array.from({ length: 20_000 }, (_, i) => `<Property Name="property${i}" Type="Edm.String"/>`).join('')}</EntityType><EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/><FunctionImport Name="WhoAmI" Function="N.WhoAmI"/><ActionImport Name="Send" Action="N.Send"/></EntityContainer></Schema></DataServices></Edmx>`,
+  );
+
+  test('functions and actions of the service are not unknown sets', () => {
+    expect(check('WhoAmI()?$select=x', { metadata })).toEqual([]);
+    expect(check('/Send', { metadata })).toEqual([]);
+    expect(check('/Sendd', { metadata })).toMatchObject([{ code: 'unknown-set' }]);
+  });
+
+  test('thousands of unknown names in a big description are answered at once', () => {
+    const names = Array.from({ length: 4000 }, (_, i) => `propertx${i}`);
+    const before = performance.now();
+    const findings = check(`$select=${names.join(',')}`, { metadata, from: 'cs' });
+    expect(performance.now() - before).toBeLessThan(5000);
+    expect(findings).toHaveLength(100);
+    expect(findings[0]?.fix?.text).toBe('property0');
+  });
+
+  test('the first names of a long filter get their advice', () => {
+    const filter = Array.from({ length: 300 }, (_, i) => `propertx${i} eq null`).join(' and ');
+    const findings = check(`$filter=${filter}`, { metadata, from: 'cs' });
+    expect(findings).toHaveLength(100);
+    expect(findings.every(({ fix }) => fix !== undefined)).toBe(true);
+  });
+});

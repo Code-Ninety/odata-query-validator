@@ -7,6 +7,8 @@ interface Balance {
   readonly open: number[];
   /** The first bracket that closes nothing, or -1. */
   readonly extra: number;
+  /** The open bracket that `extra` does not fit, if there is one. */
+  readonly unfit?: number | undefined;
 }
 
 function balance({ bare, from, to }: Context): Balance {
@@ -15,7 +17,8 @@ function balance({ bare, from, to }: Context): Balance {
     const character = bare.charAt(place);
     if (character === '(' || character === '[') open.push(place);
     else if (character === ')' || character === ']') {
-      if (CLOSING[bare.charAt(open.pop() ?? -1)] !== character) return { open, extra: place };
+      const unfit = open.pop();
+      if (CLOSING[bare.charAt(unfit ?? -1)] !== character) return { open, extra: place, unfit };
     }
   }
   return { open, extra: -1 };
@@ -41,8 +44,14 @@ export const missingBracket: Family = (context) => {
 };
 
 export const extraBracket: Family = (context) => {
-  const { extra } = balance(context);
+  const { extra, unfit } = balance(context);
   if (extra < 0) return undefined;
+  if (unfit !== undefined) {
+    const text = CLOSING[context.bare.charAt(unfit)] as string;
+    const fits = `"${context.bare.charAt(unfit)}" at character ${unfit + 1}`;
+    const words = `"${context.bare.charAt(extra)}" does not close the ${fits}. Write "${text}".`;
+    return error(context, 'extra-bracket', [extra, extra + 1], words, { text });
+  }
   const message = `This "${context.bare.charAt(extra)}" closes nothing. Take it out.`;
   return error(context, 'extra-bracket', [extra, extra + 1], message, { text: '' });
 };
@@ -73,11 +82,16 @@ const WORD_NEXT = /^(?:and|or|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|mod|asc|d
 const WORD_BEFORE = /(?<![\w./])(?:and|or|not|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|mod)$/i;
 const ENDS_A_VALUE = /[\w')\]]$/;
 
+/** The grammar takes `not(` for a function of the service's own. */
+const NOT_BRACKET = /(?<![\w./$@])not(?=\()/i;
+
 /** The longest operator: a value may have eaten that much of the word behind it. */
 const REACH = 5;
 
 /** Where a blank would part two words, at the stop or just before it. */
-function gap({ query, cursor, from }: Context): number | undefined {
+function gap({ query, bare, cursor, from, valueFrom }: Context): number | undefined {
+  const not = NOT_BRACKET.exec(bare.slice(valueFrom, cursor));
+  if (not !== null) return valueFrom + not.index + 3;
   if (WORD_BEFORE.test(query.slice(Math.max(0, cursor - 8), cursor))) return cursor;
   for (let place = cursor; place > Math.max(from, cursor - REACH); place -= 1) {
     const before = query.slice(Math.max(0, place - 8), place);

@@ -4,7 +4,7 @@ import { read, TooComplex } from './reading.ts';
 
 const BLANK = /^[ \t\r\n]$/;
 const BREAK = /[\r\n]/;
-const WORD_END = /^[\w']$/;
+const WORD_END = /^[\w'.]$/;
 const PUNCTUATION = /^[?&=,;()]?$/;
 /** More dropped blanks than findings are shown: such a query is not judged. */
 const MOST = 100;
@@ -35,11 +35,13 @@ function instead(text: string, { from, to }: Run): string[] {
   return parts ? [' '] : [' ', ''];
 }
 
-function replaced({ text, places }: Evened, { from, to }: Run, other: string): Evened {
-  const own = other === '' ? [] : [places[from] as number];
+function replaced({ text, places, ends }: Evened, { from, to }: Run, other: string): Evened {
+  const start = other === '' ? [] : [places[from] as number];
+  const end = other === '' ? [] : [ends[to - 1] as number];
   return {
     text: text.slice(0, from) + other + text.slice(to),
-    places: [...places.slice(0, from), ...own, ...places.slice(to)],
+    places: [...places.slice(0, from), ...start, ...places.slice(to)],
+    ends: [...ends.slice(0, from), ...end, ...ends.slice(to)],
   };
 }
 

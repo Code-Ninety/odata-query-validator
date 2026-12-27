@@ -72,6 +72,48 @@ test.each(right)('right: %s', (query) => {
   expect(check(query)).toEqual([]);
 });
 
+describe('percent-encoded by a client', () => {
+  const encoded = (query: string) =>
+    query
+      .split('&')
+      .map((option) => {
+        const equals = option.indexOf('=');
+        const value = decodeURIComponent(option.slice(equals + 1));
+        return `${encodeURIComponent(option.slice(0, equals))}=${encodeURIComponent(value)}`;
+      })
+      .join('&');
+
+  test.each(right.filter((query) => query.startsWith('$') && query.includes('=')))(
+    'stays right: %s',
+    (query) => {
+      expect(check(encoded(query))).toEqual([]);
+    },
+  );
+
+  test.each([
+    '%24skiptoken=a%20b%3D',
+    'Customers?note=a%20b%C3%BC%2F&%24top=1',
+    '%24format=application%2Fjson',
+    '$filter=Items%2fany(i:i%2fName eq %27a%2Fb%27)',
+    'filter=a%20eq%201&%24deltatoken=x%2Fy',
+  ])('is right: %s', (query) => {
+    expect(check(query).filter(({ code }) => code !== 'missing-dollar')).toEqual([]);
+  });
+
+  test('names keep their whole place', () => {
+    const [finding] = check('$filter=a eq 1 %41ND b eq 2');
+    expect(finding).toMatchObject({ code: 'lower-case', start: 15, end: 20 });
+  });
+
+  test('mistakes are found all the same', () => {
+    expect(check('Customers?%24filter=Name%20=%205')).toMatchObject([
+      { code: 'symbol-operator', start: 27, end: 28, fix: { text: 'eq' } },
+    ]);
+    expect(check('$filter=Name%20eqq%205')).toMatchObject([{ code: 'word-operator' }]);
+    expect(check('%24top=x')).toMatchObject([{ code: 'wrong-value', start: 7, end: 8 }]);
+  });
+});
+
 describe('by the letter', () => {
   test.each([
     ["$filter=City eq 'New York'", 20],

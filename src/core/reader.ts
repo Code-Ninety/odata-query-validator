@@ -3,7 +3,6 @@ import type { Piece } from './pieces.ts';
 import { type Token, tokens } from './tokens.ts';
 
 const TRIPLETS = /(?:%[0-9A-Fa-f]{2})+/g;
-const ENDS_IN_TRIPLET = /^%[0-9A-Fa-f]{2}$/;
 
 function decode(text: string): string {
   return text.replace(TRIPLETS, (run) => {
@@ -62,19 +61,12 @@ export class Reader {
   get reached(): number {
     const token = this.all[this.next - 1];
     if (token === undefined) return this.start(this.peek());
-    const { places, text } = this.piece;
-    const last = places[token.to - 1] as number;
-    // One character of the query may stand as several triplets in the text.
-    const made =
-      ENDS_IN_TRIPLET.test(text.slice(token.to - 3, token.to)) && places[token.to - 3] === last;
-    return made ? (places[token.to] as number) : last + 1;
+    return this.piece.ends[token.to - 1] as number;
   }
 
   name(token: Token): Name {
-    const { places, text } = this.piece;
-    const start = this.start(token);
-    const end = token.to === text.length ? places.at(-1) : (places[token.to - 1] as number) + 1;
-    return { text: decode(token.value), start, end: end as number };
+    const end = this.piece.ends[token.to - 1] as number;
+    return { text: decode(token.value), start: this.start(token), end };
   }
 
   start(token: Token | undefined): number {

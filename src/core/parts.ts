@@ -4,9 +4,11 @@ export interface Part {
   readonly to: number;
 }
 
-/** `&$name=` and `&@name=` begin an option wherever a quote was left open. */
-const SURELY = /^&(?:\$[a-z]+|@\w+)=/i;
-const OPTION_AT = /\?[$@]/;
+/** `&$name=` and `&@name=` begin an option wherever a quote or a bracket was left open. */
+const SURELY = /^&(?:(?:\$|%24)[a-z]+|(?:@|%40)\w+)=/i;
+const OPTION_AT = /\?(?:[$@]|%24|%40)/;
+/** In these, options stand in brackets: there `&` is a slip for `;`. */
+const WITH_OPTIONS = /^\s*(?:\$|%24)?(?:expand|select)=/i;
 
 /** Follows quotes and brackets from one character to the next. */
 class Depth {
@@ -26,10 +28,15 @@ class Depth {
   }
 }
 
-function splitsAt(query: string, place: number, depth: Depth): boolean {
+function splitsAt(query: string, place: number, start: number, depth: Depth): boolean {
   if (query[place] !== '&') return false;
-  if (depth.quote !== '' && SURELY.test(query.slice(place, place + 80))) return true;
-  return !depth.open && query[place - 1] !== '&' && query[place + 1] !== '&';
+  if (SURELY.test(query.slice(place, place + 80))) {
+    return depth.quote !== '' || !WITH_OPTIONS.test(query.slice(start, start + 80)) || !depth.open;
+  }
+  if (depth.open) return false;
+  // `a eq 1 && b eq 2` is one filter; `&&$top=1` holds an empty option.
+  const next = query[place + 1] === '&' && !SURELY.test(query.slice(place + 1, place + 81));
+  return !next && query[place - 1] !== '&';
 }
 
 /** The options from `from` on. Empty ones are left out. */
@@ -38,7 +45,7 @@ export function optionParts(query: string, from: number): Part[] {
   let depth = new Depth();
   let start = from;
   for (let place = from; place <= query.length; place += 1) {
-    if (place === query.length || splitsAt(query, place, depth)) {
+    if (place === query.length || splitsAt(query, place, start, depth)) {
       if (place > start) parts.push({ from: start, to: place });
       start = place + 1;
       depth = new Depth();

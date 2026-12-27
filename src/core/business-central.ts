@@ -12,7 +12,7 @@ import {
   type Rule,
   type View,
 } from './service-rules.ts';
-import { everyExpression } from './walk.ts';
+import { everyExpression, inside } from './walk.ts';
 
 const LIMITATIONS = `${BC}/odata-known-limitations`;
 const EXPRESSIONS = `${BC}/use-filter-expressions-in-odata-uris`;
@@ -34,34 +34,55 @@ const LAMBDA: Limit = {
 const IN: Limit = {
   code: 'bc-in',
   severity: 'warning',
-  message: 'Business Central takes "in" only with $schemaversion=2.1.',
+  message: 'Business Central takes "in" only with $schemaversion=2.1 or later.',
   source: EXPRESSIONS,
 };
 const NESTED: Limit = {
   code: 'bc-nested-function',
   severity: 'warning',
-  message: 'Business Central takes a function inside a function only with $schemaversion=2.1.',
+  message:
+    'Business Central takes a function inside a function only with $schemaversion=2.1 or later.',
   source: EXPRESSIONS,
 };
 
-function fieldsOf(expression: Expression): Set<string> {
-  const fields = new Set<string>();
-  for (const one of everyExpression([expression])) {
-    if (one.kind === 'path' && one.lambda === undefined) {
-      fields.add(one.names.map(({ text }) => text).join('/'));
-    }
-  }
-  return fields;
+/** A field is the same with and without `$it`. What stands behind an alias is not known here. */
+function fieldOf(one: Expression): string | undefined {
+  if (one.kind !== 'path' || one.lambda !== undefined) return undefined;
+  const names = one.names.map(({ text }) => text);
+  if (names[0] === '$it') names.shift();
+  return names.length === 0 || names[0]?.startsWith('@') === true ? undefined : names.join('/');
 }
 
-/** Only the first such `or` of each filter is named. */
+/** The first `or`, from the left, that joins two fields. */
+function firstOr(filter: Expression): Name | undefined {
+  // From the end, so that what stands inside an expression is known before the expression.
+  const fields = new Map<Expression, { readonly one: string; readonly several: boolean }>();
+  let first: Name | undefined;
+  for (const one of [...everyExpression([filter])].reverse()) {
+    const own = fieldOf(one);
+    const known = inside(one).flatMap((part) => fields.get(part) ?? []);
+    const names = own === undefined ? known.map((part) => part.one) : [own];
+    const [name] = names;
+    const inner = known.some(({ several }) => several);
+    const several = inner || names.some((other) => other !== name);
+    if (name !== undefined) fields.set(one, { one: name, several });
+    if (one.kind === 'binary' && one.operator.text.toLowerCase() === 'or' && several) {
+      // An "or" further inside says it more exactly.
+      if (first === undefined || !holds(one, first)) first = one.operator;
+    }
+  }
+  return first;
+}
+
+function holds({ start, end }: Expression, name: Name): boolean {
+  return start <= name.start && name.end <= end;
+}
+
+/** Only one such `or` of each filter is named. */
 const orFields: Rule = (view) => {
   return filters(view).flatMap((filter) => {
-    for (const one of everyExpression([filter])) {
-      if (one.kind !== 'binary' || one.operator.text.toLowerCase() !== 'or') continue;
-      if (fieldsOf(one).size > 1) return [found(OR_FIELDS, one.operator)];
-    }
-    return [];
+    const first = firstOr(filter);
+    return first === undefined ? [] : [found(OR_FIELDS, first)];
   });
 };
 
@@ -73,8 +94,14 @@ const lambda: Rule = (view) => {
   });
 };
 
+const VERSION = /^(\d{1,3})\.(\d{1,3})$/;
+
+/** Version 2.1 of the schema, or a later one. */
 function newSchema({ options }: View): boolean {
-  return options.some(({ option }) => key(option) === 'schemaversion' && option.value === '2.1');
+  return options.some(({ option }) => {
+    const [, major, minor] = VERSION.exec(option.value) ?? [];
+    return key(option) === 'schemaversion' && Number(major) * 1000 + Number(minor) >= 2001;
+  });
 }
 
 const inList: Rule = (view) => {

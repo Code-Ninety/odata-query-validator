@@ -35,8 +35,27 @@ describe('what the messages say', () => {
     ['$count=yes', ['$count', 'true', 'false']],
     ['$foo=1', ['"$foo"']],
     ["$filter=Name eq 'A & B'", ['%26']],
+    ['$filter=Name eq x y', ['an operator such as eq']],
+    ['$filter=', ['Expected: a value or a name.']],
+    ['$filter=Name eq  ', ['Expected: a value or a name.']],
+    ['$select=', ['a name']],
+    ['$filter=Name eq 5;', ['Expected: a blank or the end.']],
+    ['$expand=Lines(x)', ['an option such as $filter']],
+    ['$select=a b', ['Expected: "/", ",", "(" or the end.']],
+    ["$filter=Name startswith 'S'", ["startswith(Name,'S')"]],
+    ['$filter=a between 1 and 5', ['a ge', 'le']],
+    ['$filter=(a eq 1]', ['character 9', '")"']],
   ])('%s', (query, words) => {
     for (const word of words) expect(says(query)).toContain(word);
+  });
+
+  test('no message speaks of characters it does not name', () => {
+    for (const [marked] of errors)
+      expect(says(mark(marked).query)).not.toContain('another character');
+  });
+
+  test('no message blames "=" behind the name of an option', () => {
+    expect(says('$expand=Lines($top=x)')).toBe('$top takes a whole number, 0 or more.');
   });
 
   test('point to the source when the rule is not in the grammar', () => {

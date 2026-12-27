@@ -14,15 +14,24 @@ const KNOWN: ReadonlyMap<string, string> = new Map([
 /** Longer words are not compared: no name that people mistype is this long. */
 const LONGEST = 128;
 
-/** How many letters have to be changed, added or left out. */
-function changes(a: string, b: string): number {
-  let row = Array.from({ length: b.length + 1 }, (_, index) => index);
+/**
+ * How many letters have to be changed, added or left out; more than `most` once that is sure.
+ * Cells further than `most` from the diagonal cannot matter and are not filled.
+ */
+function changes(a: string, b: string, most: number): number {
+  const far = most + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, index) => Math.min(index, far));
   for (let i = 1; i <= a.length; i += 1) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j += 1) {
+    const next = new Array<number>(b.length + 1).fill(far);
+    next[0] = Math.min(i, far);
+    let least = next[0];
+    for (let j = Math.max(1, i - most); j <= Math.min(b.length, i + most); j += 1) {
       const swap = (row[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1);
-      next.push(Math.min(swap, (row[j] as number) + 1, (next[j - 1] as number) + 1));
+      const cell = Math.min(swap, (row[j] as number) + 1, (next[j - 1] as number) + 1);
+      next[j] = cell;
+      least = Math.min(least, cell);
     }
+    if (least > most) return far;
     row = next;
   }
   return row[b.length] as number;
@@ -40,7 +49,7 @@ export function nearest(word: string, names: Iterable<string>): string | undefin
   let fewest = most + 1;
   for (const name of all) {
     if (Math.abs(name.length - word.length) > most) continue;
-    const count = changes(wanted, name.toLowerCase());
+    const count = changes(wanted, name.toLowerCase(), most);
     if (count < fewest) {
       best = name;
       fewest = count;

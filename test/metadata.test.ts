@@ -151,3 +151,22 @@ describe('hostile documents', () => {
     );
   });
 });
+
+describe('documents that would cost too much, or say another thing', () => {
+  const types = (count: number, one: (index: number) => string) =>
+    `<Edmx><DataServices><Schema Namespace="N">${Array.from({ length: count }, (_, i) => one(i)).join('')}</Schema></DataServices></Edmx>`;
+
+  test('a long line of base types is refused, not copied until the memory is full', () => {
+    const xml = types(
+      5000,
+      (i) =>
+        `<EntityType Name="t${i}" BaseType="N.t${i + 1}"><Property Name="p${i}" Type="Edm.String"/></EntityType>`,
+    );
+    expect(() => readMetadata(xml)).toThrow(RangeError);
+  });
+
+  test('a description of OData 2 or 3 is refused with words', () => {
+    const xml = '<edmx:Edmx Version="1.0"><edmx:DataServices/></edmx:Edmx>';
+    expect(() => readMetadata(xml)).toThrow('OData 2 or 3');
+  });
+});
