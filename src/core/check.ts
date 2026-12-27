@@ -35,7 +35,7 @@ const EMPTY = "The query is empty. Write a filter such as Name eq 'x', or option
 
 function refuse(query: string, { from, metadata }: Options): void {
   if (query.length > MAX_LENGTH) {
-    throw new RangeError(`The query is longer than ${MAX_LENGTH} characters.`);
+    throw new RangeError('The query is longer than 65,536 characters.');
   }
   // Without metadata there is nothing for "from" to name.
   if (from !== undefined && metadata !== undefined && !metadata.sets.has(from)) {
