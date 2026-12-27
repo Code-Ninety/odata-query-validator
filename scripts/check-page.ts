@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-assert.match(readFileSync('dist-page/index.html', 'utf8'), /Copyright © OASIS Open/);
+assert.match(readFileSync('dist-page/index.html', 'utf8'), /Copyright &copy; OASIS Open/);
 
 const address = pathToFileURL(resolve('dist-page/index.html')).href;
 const browser = await chromium.launch({ channel: 'chrome' });

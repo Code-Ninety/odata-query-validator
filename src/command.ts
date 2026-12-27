@@ -8,6 +8,8 @@ export interface Surroundings {
   version: string;
   /** Reads a file, or standard input for `-`. */
   read(path: string, maxBytes: number): Promise<string>;
+  /** The page for the browser: one HTML file that needs no other. */
+  page(): string;
   out(text: string): void;
   err(text: string): void;
   /** Answers MCP messages on standard input until it closes. */
@@ -16,6 +18,7 @@ export interface Surroundings {
 
 export const HELP = `Usage: odata-query-validator [options] <query>...
        odata-query-validator [options] --file <file>
+       odata-query-validator --page > checker.html
        odata-query-validator mcp
 
 Checks OData queries: a URL, its options, or a filter on its own.
@@ -29,6 +32,7 @@ Options:
   --strict           go by the letter of the grammar: blanks and characters must be encoded
   --file <file>      read queries from a file, one in each line; # starts a remark
   --json             print the findings as JSON
+  --page             write the checker as a page for the browser, one HTML file
   -h, --help         show this text
   -v, --version      show the version
 
@@ -52,6 +56,7 @@ const FLAGS = {
   strict: { type: 'boolean' },
   file: { type: 'string' },
   json: { type: 'boolean' },
+  page: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
 } as const;
@@ -112,6 +117,11 @@ async function answer(args: string[], around: Surroundings): Promise<number> {
   }
   if (values.version === true) {
     around.out(`${around.version}\n`);
+    return 0;
+  }
+  if (values.page === true) {
+    if (args.length > 1) throw new RangeError('--page stands alone.');
+    around.out(around.page());
     return 0;
   }
   if (positionals[0] === 'mcp' && positionals.length === 1) {

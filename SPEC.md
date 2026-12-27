@@ -16,7 +16,7 @@ The types stand in `src/core/*.ts`. Places are UTF-16 units from 0; messages cou
 
 Command, exit codes and options: `HELP` in `src/command.ts`. For each finding it prints the query, `^` under the wrong part, `error: ` or `warning: ` and the message, then `  try: ` with the query after the fix and `  source: `. Control and direction characters are printed as `·`; at most 120 characters around the mistake are shown. MCP: one tool, `check_odata_query`, with the same options (`metadata` as text) and `{ valid, findings }` as the answer; `valid` means no error.
 
-Page: a text field "Your query", a "Service" choice, a file field "Your $metadata file" and one for the set; the mistake inside a `<mark>`, a button "Fix it", "No mistakes found." or "1 mistake". Its source holds the text of LICENSE-OASIS.txt as a comment.
+`--page` writes the page to standard output: one HTML file, in ASCII, so that a Windows shell cannot spoil it. Page: a text field "Your query", a "Service" choice, a file field "Your $metadata file" and one for the set; the mistake inside a `<mark>`, a button "Fix it", "No mistakes found." or "1 mistake". Its source holds the text of LICENSE-OASIS.txt as a comment.
 
 ## How a query is read
 
