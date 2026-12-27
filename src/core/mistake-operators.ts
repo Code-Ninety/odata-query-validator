@@ -33,10 +33,7 @@ function spaced({ bare, valueFrom }: Context, [start, end]: [number, number], wo
 
 export const symbolOperator: Family = (context) => {
   if (inPath(context)) return undefined;
-  const found =
-    findBare(context, SYMBOL, ({ index, 0: symbol }) => {
-      return index <= context.next && index + symbol.length > context.next;
-    }) ?? findBare(context, SYMBOL, (match) => atStop(context, match));
+  const found = findBare(context, SYMBOL, (match) => atStop(context, match));
   if (found === undefined) return undefined;
   const [symbol] = found;
   const word = SYMBOLS[symbol] as string;
@@ -89,19 +86,15 @@ const OPERATORS = 'and or eq ne gt ge lt le in has add sub mul div divby mod'.sp
 ) as readonly string[];
 /** A word behind a finished value: there only an operator can stand. */
 const BEHIND_VALUE = /(?<=[\w')\]"]\s+)[A-Za-z]\w*/;
-const OPERATOR_BEFORE =
-  /(?<![\w./])(?:and|or|not|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|divby|mod)\s+$/i;
 
 export const misspeltOperator: Family = (context) => {
-  const { bare, cursor, next } = context;
+  const { cursor, next } = context;
   const found = findBare(context, BEHIND_VALUE, ({ index, 0: word }) => {
     return (
       index <= next && index + word.length >= cursor && !OPERATORS.includes(word.toLowerCase())
     );
   });
   if (found === undefined) return undefined;
-  if (OPERATOR_BEFORE.test(bare.slice(Math.max(0, found.index - 20), found.index)))
-    return undefined;
   const text = nearest(found[0], OPERATORS);
   if (text === undefined) return undefined;
   const message = `${quoted(found[0])} is not an OData operator. Did you mean "${text}"?`;
