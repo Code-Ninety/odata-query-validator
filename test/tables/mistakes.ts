@@ -43,6 +43,10 @@ export const errors: readonly Row[] = [
   ['$filter=Name eq «“x”»', 'curly-quotes', "$filter=Name eq 'x'"],
   ["$filter=Name eq «'x»", 'unclosed-text', null],
   ["$filter=contains(Name,«'x)»", 'unclosed-text', null],
+  // The grammar takes these: to it, the quote is a part of the key.
+  ["/Orders(«'1)/Lines»?$top=1", 'unclosed-text', null],
+  ["/Orders(1«')/Lines»", 'unclosed-text', null],
+  ["$filter=Orders/$filter(endswith(Street,«'St))/$count lt 10»", 'unclosed-text', null],
   ["$filter=Name eq 'O«'»Brien'", 'apostrophe', "$filter=Name eq 'O''Brien'"],
   ["$filter=contains(Name,'Men«'»s')", 'apostrophe', "$filter=contains(Name,'Men''s')"],
   ["Customers('O«'»Brien')", 'apostrophe', "Customers('O''Brien')"],

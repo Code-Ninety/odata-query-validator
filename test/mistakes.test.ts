@@ -60,6 +60,11 @@ describe('what the messages say', () => {
     expect(says('$search=a}')).not.toContain('another character');
   });
 
+  test('two texts with an apostrophe in each are mended one by one', () => {
+    const [first] = check("$filter=a eq 'O'Brien' or a eq 'D'Arc'");
+    expect(first?.fix).toEqual({ start: 15, end: 16, text: "''" });
+  });
+
   test('no message blames "=" behind the name of an option', () => {
     expect(says('$expand=Lines($top=x)')).toBe('$top takes a whole number, 0 or more.');
   });

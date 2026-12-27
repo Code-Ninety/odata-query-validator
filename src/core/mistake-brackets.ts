@@ -29,6 +29,8 @@ export const missingBracket: Family = (context) => {
   const last = open.at(-1);
   if (extra >= 0 || last === undefined) return undefined;
   const { to, bare, valid, cursor } = context;
+  // Behind an open quote that the grammar takes, a bracket is a sign like others.
+  if (valid && bare.slice(context.from, to).split("'").length % 2 === 0) return undefined;
   const closing = CLOSING[bare.charAt(last)] as string;
   const fix = { start: to, end: to, text: closing };
   if (!valid && cursor < to && !helps(context, fix)) return undefined;

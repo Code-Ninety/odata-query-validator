@@ -57,3 +57,66 @@ test('messages name the service and what to write instead', () => {
   expect(days?.message).toContain('Microsoft.Dynamics.CRM.LastXDays');
   expect(days?.fix?.text).toBe('Microsoft.Dynamics.CRM.LastXDays');
 });
+
+describe('rules looked at from the side', () => {
+  const found = (query: string, service: 'business-central' | 'dataverse') =>
+    check(query, { service }).map((one) => `${one.code} ${show(query, one)}`);
+
+  test.each([
+    // The first "or" of two fields from the left, and the innermost.
+    [
+      'a eq 1 or b eq 2 or (c eq 3 or d eq 4)',
+      ['bc-or-fields a eq 1 «or» b eq 2 or (c eq 3 or d eq 4)'],
+    ],
+    [
+      '(a eq 1 or a eq 2) or (b eq 1 or b eq 2)',
+      ['bc-or-fields (a eq 1 or a eq 2) «or» (b eq 1 or b eq 2)'],
+    ],
+    ['a eq 1 or 1 eq 1', []],
+    ['$it eq null or a eq 1', []],
+    [
+      '$filter=a eq 1 or b eq 2&$expand=c($filter=d eq 1 or e eq 2)',
+      [
+        'bc-or-fields $filter=a eq 1 «or» b eq 2&$expand=c($filter=d eq 1 or e eq 2)',
+        'bc-or-fields $filter=a eq 1 or b eq 2&$expand=c($filter=d eq 1 «or» e eq 2)',
+      ],
+    ],
+    ['$filter=a in (1)&$schemaversion=2.0', ['bc-in $filter=a «in» (1)&$schemaversion=2.0']],
+    ['$filter=a in (1)&$schemaversion=1.9', ['bc-in $filter=a «in» (1)&$schemaversion=1.9']],
+    ['$filter=a in (1)&$schemaversion=3.0', []],
+    ['$filter=a in (1)&$schemaversion=*', ['bc-in $filter=a «in» (1)&$schemaversion=*']],
+  ])('Business Central: %s', (query, expected) => {
+    expect(found(query, 'business-central')).toEqual(expected);
+  });
+
+  test.each([
+    ['$filter=startswith(name,@p)&@p=1', []],
+    ["$filter=startswith('%25x',name)", []],
+    ['$compute=a mul 2 as n&$orderby=n', ['dataverse-compute «$compute»=a mul 2 as n&$orderby=n']],
+    ['$apply=aggregate(a with sum as n)&$orderby=m,tolower(n)&$filter=n gt 1', []],
+    ['$filter=contact/any(c:c/a/any(d:d/b eq 1))', []],
+  ])('Dataverse: %s', (query, expected) => {
+    expect(found(query, 'dataverse')).toEqual(expected);
+  });
+
+  test('conditions of every kind and place are counted together', () => {
+    const chain = (word: string, count: number) => Array(count).fill('a eq 1').join(` ${word} `);
+    const query = `$filter=${chain('or', 250)}&$expand=b($filter=${chain('and', 251)})`;
+    const [finding] = check(query, { service: 'dataverse' });
+    expect(finding?.code).toBe('dataverse-conditions');
+    expect(query.slice(finding?.start)).toBe('and a eq 1)');
+  });
+
+  test('$expand is counted in the order of the query, those inside others too', () => {
+    const inner = Array.from({ length: 10 }, (_, i) => `b${i}`).join(',');
+    const query = `$expand=a($expand=${inner}),c,d,e,f,g`;
+    expect(found(query, 'dataverse')).toEqual([
+      `dataverse-expand-count $expand=a($expand=${inner}),c,d,e,f,«g»`,
+    ]);
+  });
+
+  test('the words for the case of an option', () => {
+    const [finding] = check('$SELECT=a', { service: 'dataverse' });
+    expect(finding?.message).toBe('Dataverse wants the names of options in lower case: $select.');
+  });
+});
