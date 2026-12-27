@@ -31,7 +31,7 @@ function instead(text: string, { from, to }: Run): string[] {
   const parts = WORD_END.test(text.charAt(from - 1)) && WORD_END.test(text.charAt(to));
   if (!BREAK.test(text.slice(from, to))) return parts ? [] : [''];
   const beside = PUNCTUATION.test(text.charAt(from - 1)) || PUNCTUATION.test(text.charAt(to));
-  if (beside) return [''];
+  if (beside) return ['', ' '];
   return parts ? [' '] : [' ', ''];
 }
 
