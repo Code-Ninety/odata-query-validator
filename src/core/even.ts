@@ -41,11 +41,14 @@ function encoded(character: string): string {
   return LONE.test(character) ? '%EF%BF%BD' : encodeURIComponent(character);
 }
 
+/** Shapes such as `geography'SRID=0;Point(1 2)'`: their blanks belong to the grammar. */
+const SHAPE = /geo(?:graphy|metry)$/i;
+
 /** What stands for one character of the query, given the quote it stands in. */
 function inQuote(character: string, quote: string, options: boolean): string {
   if (quote === '"') return BEYOND_ASCII.test(character) ? encoded(character) : character;
   const clients = ENCODED.test(character) || (options && IN_OPTIONS.test(character));
-  return clients ? encoded(character) : character;
+  return (clients ? encoded(character) : character).replace(LEFT_OUT, '%5$1');
 }
 
 /** The quote that is open after `character`. */
@@ -102,22 +105,25 @@ export function even(query: string, from: number, to: number, around: Surrounds)
   const places: number[] = [];
   const ends: number[] = [];
   let quote = '';
-  let size = 1;
-  for (let place = from; place < to; place += size) {
+  let shape = false;
+  for (let place = from; place < to; ) {
     let next = unit(query, place);
     const before = quote;
-    quote = quoteAfter(quote, next.written);
-    if (!around.strict && before === '') next = plain(query, place, next, around);
-    let { written } = next;
-    size = next.size;
-    if (!around.strict && before !== '' && quote !== '') {
-      written = inQuote(written, quote, around.options).replace(LEFT_OUT, '%5$1');
+    quote = quoteAfter(before, next.written);
+    if (before === '' && quote !== '')
+      shape = SHAPE.test(query.slice(Math.max(from, place - 9), place));
+    if (!around.strict) {
+      if (before === '' || shape) next = plain(query, place, next, around);
+      else if (quote !== '')
+        next = { ...next, written: inQuote(next.written, quote, around.options) };
     }
+    const { written, size } = next;
     parts.push(written);
     for (let count = 0; count < written.length; count += 1) {
       places.push(place);
       ends.push(place + size);
     }
+    place += size;
   }
   places.push(to);
   return { text: parts.join(''), places, ends };

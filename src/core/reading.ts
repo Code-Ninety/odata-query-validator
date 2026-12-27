@@ -12,7 +12,13 @@ const LETTERS = [
   '%xAA / %xB5 / %xBA / %xC0-D6 / %xD8-F6 / %xF8-2FF / %x370-37D / %x37F-1FFF / %x200C-200D',
   '%x2070-218F / %x2C00-2FEF / %x3040-D7FF / %xF900-FDCF / %xFDF0-FFFD / %x10000-EFFFF',
 ].join(' / ');
-const ANY_LANGUAGE = `identifierLeadingCharacter =/ ${LETTERS}\nidentifierCharacter =/ ${LETTERS}`;
+/** Rules that a character beyond ASCII may stand in without being encoded: every client does that. */
+const LENIENT = [
+  `identifierLeadingCharacter =/ ${LETTERS}`,
+  `identifierCharacter =/ ${LETTERS}`,
+  'searchChar =/ %x80-10FFFF',
+  'qchar-no-AMP =/ %x80-10FFFF',
+].join('\n');
 
 let lenient: Grammar | undefined;
 interface Session {
@@ -48,7 +54,7 @@ export function read(rule: string, text: string): Match {
 }
 
 function readWhole(rule: string, text: string): Match {
-  if (!isStrict()) lenient ??= compileGrammar([...GRAMMAR_TEXTS, ANY_LANGUAGE]);
+  if (!isStrict()) lenient ??= compileGrammar([...GRAMMAR_TEXTS, LENIENT]);
   const grammar = isStrict() ? odataGrammar() : (lenient as Grammar);
   const maxSteps = session?.left ?? MAX_STEPS;
   const { match, steps } = matchCounted(grammar, rule, text, { maxSteps });

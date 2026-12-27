@@ -7,6 +7,7 @@ import { nearest } from './suggest.ts';
 import { quoted } from './words.ts';
 
 const BLANK = /^\s$/;
+const BLANK_IN = /\s/;
 const SEPARATOR = /^[,;&?]$/;
 
 /** The blanks and the sign in front of an option. */
@@ -21,25 +22,38 @@ function separatorBefore({ bare, valueFrom }: Context, { from }: Written): [numb
   return [start, from];
 }
 
-/** `&` parts the options of a query, `;` those in brackets. */
+/** `&` parts the options of a query, `?` a path from its options. */
+function besideAnother(context: Context, place: [number, number]): Finding | undefined {
+  const [start, end] = place;
+  const { bare, option, valueFrom } = context;
+  const path = option === '' && !BLANK_IN.test(bare.slice(valueFrom, start));
+  const fix = { start, end, text: path ? '?' : '&' };
+  if (bare.slice(start, end) === fix.text) return undefined;
+  const message = path
+    ? 'A path is parted from its options by "?".'
+    : 'The options of a query are parted by "&".';
+  const found = error(context, 'option-separator', place, message, { source: URL_CONVENTIONS });
+  return readsUpTo(context, start) ? { ...found, fix } : found;
+}
+
+/** `;` parts the options in brackets. */
+function insideBrackets(context: Context, place: [number, number]): Finding | undefined {
+  const { bare } = context;
+  const [start, end] = place;
+  const written = bare.slice(start, end).trim();
+  if (written === ';' || (written === '' && bare.charAt(start - 1) === '(')) return undefined;
+  const message = 'Options inside brackets are parted by ";".';
+  const advice = { text: ';', source: URL_CONVENTIONS };
+  return error(context, 'expand-separator', place, message, advice);
+}
+
 const separator: Family = (context) => {
-  const { bare, cursor, valueFrom } = context;
+  const { cursor, valueFrom } = context;
   for (const option of innerOptions(context)) {
     const place = separatorBefore(context, option);
-    const [start, end] = place;
-    if (start > cursor || start === valueFrom) return undefined;
-    const written = bare.slice(start, end).trim();
-    if (!option.nested) {
-      const message = 'The options of a query are parted by "&".';
-      const found = error(context, 'option-separator', place, message, { source: URL_CONVENTIONS });
-      return readsUpTo(context, start) ? { ...found, fix: { start, end, text: '&' } } : found;
-    }
-    if (written === ';' || (written === '' && bare.charAt(start - 1) === '(')) continue;
-    const message = 'Options inside brackets are parted by ";".';
-    return error(context, 'expand-separator', place, message, {
-      text: ';',
-      source: URL_CONVENTIONS,
-    });
+    if (place[0] > cursor || place[0] === valueFrom) return undefined;
+    const found = (option.nested ? insideBrackets : besideAnother)(context, place);
+    if (found !== undefined || !option.nested) return found;
   }
   return undefined;
 };

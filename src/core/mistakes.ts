@@ -67,12 +67,19 @@ function blank(piece: Piece, at: number): Finding | undefined {
   return { ...found, severity: 'error', code: 'syntax' };
 }
 
+const OPERATOR_LAST =
+  /(?<=[\s)])(?:and|or|not|eq|ne|gt|ge|lt|le|in|has|add|sub|mul|div|divby|mod)$/i;
+
 /** The grammar's own answer. */
 function plain(piece: Piece, query: string, at: number, expected: readonly string[]): Finding {
   const start = piece.places[at] ?? query.length;
   const wanted = expected.length === 0 ? '' : ` Expected: ${listed(expected)}.`;
   if (at >= piece.text.length) {
-    const message = `The query ends too early.${wanted}`;
+    const operator = OPERATOR_LAST.exec(query.slice(Math.max(0, start - 12), start))?.[0];
+    const message =
+      operator === undefined
+        ? `The query ends too early.${wanted}`
+        : `The query ends too early. Something has to stand behind ${quoted(operator)}.`;
     return { severity: 'error', code: 'unfinished', start, end: start, message };
   }
   const word = wordAt(query, start);

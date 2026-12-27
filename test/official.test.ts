@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { matchRule } from '../src/core/check.ts';
+import { check, matchRule } from '../src/core/check.ts';
 
 interface Suite {
   file: string;
@@ -17,4 +17,32 @@ describe.each(suites)('$file', ({ names, cases }) => {
     const result = matchRule(rule, input, names);
     expect(result.outcome === 'invalid' ? result.at : result.outcome).toBe(failAt ?? 'valid');
   });
+});
+
+/** Rules that a user can hand to `check` as they stand. */
+const WHOLE = new Map([
+  ['queryOptions', 'options'],
+  ['filter', 'options'],
+  ['expand', 'options'],
+  ['orderby', 'options'],
+  ['boolCommonExpr', 'filter'],
+  ['odataUri', 'url'],
+  ['resourcePath', 'url'],
+] as const);
+
+describe('check finds nothing wrong in what the committee calls right', () => {
+  const taken = suites.flatMap(({ cases }) => cases).filter(({ failAt }) => failAt === null);
+  const kindOf = (rule: string) => [...WHOLE].find(([known]) => known === rule)?.[1];
+
+  test.each(taken.filter(({ rule }) => kindOf(rule) !== undefined))(
+    '$rule: $name',
+    ({ rule, input }) => {
+      const query = rule === 'resourcePath' ? `/${input}` : input;
+      const wrong = check(query, { as: kindOf(rule) }).filter(
+        ({ severity }) => severity === 'error',
+      );
+      // The standard wants each option once; the grammar cannot say so.
+      expect(wrong.filter(({ code }) => code !== 'repeated-option')).toEqual([]);
+    },
+  );
 });
