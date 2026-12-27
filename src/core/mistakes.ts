@@ -22,11 +22,13 @@ import {
 } from './mistake-quotes.ts';
 import type { Piece } from './pieces.ts';
 import { placeAfter } from './places.ts';
-import { read } from './reading.ts';
+import { isStrict, read } from './reading.ts';
 import { listed, quoted, wordAt } from './words.ts';
 
 /** Asked even where the grammar takes the piece: it takes more than any service does. */
 const ALWAYS: readonly Family[] = [openQuote, rawInText, missingBracket];
+/** By the letter, a quote the grammar takes is taken: it can be part of a key. */
+const BY_THE_LETTER: readonly Family[] = [rawInText, missingBracket];
 
 /** Asked in this order where the grammar stopped; the first that answers wins. */
 const FAMILIES: readonly Family[] = [
@@ -81,7 +83,7 @@ function ask(families: readonly Family[], context: Context): Finding | undefined
 export function explain(piece: Piece, query: string): readonly Finding[] {
   const match = read(piece.rule, piece.text);
   if (match.outcome !== 'invalid') {
-    const beyond = ask(ALWAYS, contextOf(piece, query));
+    const beyond = ask(isStrict() ? BY_THE_LETTER : ALWAYS, contextOf(piece, query));
     return beyond === undefined ? [] : [beyond];
   }
   const found = ask(FAMILIES, contextOf(piece, query));
