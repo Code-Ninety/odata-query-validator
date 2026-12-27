@@ -1,5 +1,6 @@
 import { dropBlanks } from './blanks.ts';
 import type { Finding, Fix } from './finding.ts';
+import { SYSTEM_OPTIONS } from './options-list.ts';
 import { evenedPart, type Piece } from './pieces.ts';
 import { isStrict, read } from './reading.ts';
 
@@ -90,6 +91,14 @@ export function helps({ piece, query, from, to, cursor }: Context, fix: Fix): bo
 /** Whether the piece is a path: there `=` belongs to a key, and `/` parts it. */
 export function inPath({ piece: { rule } }: Context): boolean {
   return rule === 'resourcePath' || rule === 'odataUri';
+}
+
+const TOKENS: ReadonlySet<string> = new Set(['search', 'skiptoken', 'deltatoken', 'id']);
+
+/** Whether quotes and brackets in the value are signs like others. */
+export function isOpaque({ piece, option }: Context): boolean {
+  if (piece.rule !== 'queryOption' || piece.name.startsWith('@')) return false;
+  return TOKENS.has(option) || !SYSTEM_OPTIONS.includes(option);
 }
 
 /** Whether what stands before `place` can stand on its own. */

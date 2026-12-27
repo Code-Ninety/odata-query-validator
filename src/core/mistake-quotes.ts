@@ -6,6 +6,7 @@ import {
   findBare,
   helps,
   inPath,
+  isOpaque,
   span,
 } from './context.ts';
 import { URL_CONVENTIONS } from './sources.ts';
@@ -29,8 +30,6 @@ function otherQuotes(context: Context, pattern: RegExp, code: string): ReturnTyp
 export const doubleQuotes: Family = (context) => otherQuotes(context, DOUBLE, 'double-quotes');
 export const curlyQuotes: Family = (context) => otherQuotes(context, CURLY, 'curly-quotes');
 
-const SYSTEM_NAME = /^[$@]/;
-const NO_TEXTS: ReadonlySet<string> = new Set(['search', 'skiptoken', 'deltatoken', 'id']);
 const SEARCH = /search(?:=|%3D)/i;
 const OPENS = /\(/g;
 const CLOSES = /\)/g;
@@ -43,12 +42,12 @@ function count(text: string, pattern: RegExp): number {
  * Whether a single quote belongs to a text. The grammar takes some that do not, such as `O'Neil`
  * in a path or a search. Inside a bracket, a text was meant.
  */
-function meansText({ piece, bare, option, valid, valueFrom }: Context, place: number): boolean {
+function meansText(context: Context, place: number): boolean {
+  const { bare, valid, valueFrom } = context;
   if (!valid) return true;
-  const own = piece.rule === 'queryOption' && !SYSTEM_NAME.test(piece.name);
   const before = bare.slice(valueFrom, place);
   const inSearch = SEARCH.test(before.slice(before.lastIndexOf(';') + 1));
-  if (own || NO_TEXTS.has(option) || inSearch) return false;
+  if (isOpaque(context) || inSearch) return false;
   return count(before, OPENS) > count(before, CLOSES);
 }
 

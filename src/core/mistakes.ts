@@ -30,9 +30,15 @@ import { isStrict, read } from './reading.ts';
 import { listed, quoted, wordAt } from './words.ts';
 
 /** Asked even where the grammar takes the piece: it takes more than any service does. */
-const ALWAYS: readonly Family[] = [openQuote, rawInText, missingBracket, functionArguments];
+const ALWAYS: readonly Family[] = [
+  openQuote,
+  rawInText,
+  extraBracket,
+  missingBracket,
+  functionArguments,
+];
 /** By the letter, a quote the grammar takes is taken: it can be part of a key. */
-const BY_THE_LETTER: readonly Family[] = [rawInText, missingBracket];
+const BY_THE_LETTER: readonly Family[] = [rawInText, extraBracket, missingBracket];
 
 /** Asked in this order where the grammar stopped; the first that answers wins. */
 const FAMILIES: readonly Family[] = [

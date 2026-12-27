@@ -138,6 +138,7 @@ describe('without its "$" an option is judged like with it', () => {
     ['skip=-1', 'wrong-value'],
     ['orderby=Name descendin', 'sort-direction'],
     ['Customers?select=a,', 'empty-item'],
+    ['filter=Items/any(i:i/a eq 1 and i/b) and b eq 1)', 'extra-bracket'],
     [`filter=${Array(200).fill('a eq 1').join(' and ')} and b > 1`, 'symbol-operator'],
   ])('%s', (query, code) => {
     expect(check(query)).toMatchObject([
