@@ -166,16 +166,129 @@ test('names are looked up only when the grammar takes the query', () => {
   expect(codes).toEqual(['symbol-operator']);
 });
 
-describe('imports and many names', () => {
+describe('names that are no sets', () => {
   const metadata = readMetadata(
-    `<Edmx><DataServices><Schema Namespace="N"><EntityType Name="c">${Array.from({ length: 20_000 }, (_, i) => `<Property Name="property${i}" Type="Edm.String"/>`).join('')}</EntityType><EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/><FunctionImport Name="WhoAmI" Function="N.WhoAmI"/><ActionImport Name="Send" Action="N.Send"/></EntityContainer></Schema></DataServices></Edmx>`,
+    `<Edmx Version="4.01"><DataServices><Schema Namespace="N" Alias="A">
+      <EntityType Name="c"><Property Name="name" Type="Edm.String"/><Property Name="tags" Type="Collection(Edm.String)"/>
+        <NavigationProperty Name="one" Type="A.c"/><NavigationProperty Name="lines" Type="Collection(A.d)"/></EntityType>
+      <EntityType Name="d" BaseType="A.c"><Property Name="qty" Type="Edm.Int32"/></EntityType>
+      <EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/><FunctionImport Name="WhoAmI" Function="N.WhoAmI"/>
+        <ActionImport Name="Send" Action="N.Send"/></EntityContainer>
+    </Schema></DataServices></Edmx>`,
   );
+  const found = (query: string) =>
+    check(query, { metadata, from: query.startsWith('$') ? 'cs' : undefined }).map((one) => [
+      one.code,
+      show(query, one),
+      one.message,
+    ]);
 
-  test('functions and actions of the service are not unknown sets', () => {
-    expect(check('WhoAmI()?$select=x', { metadata })).toEqual([]);
-    expect(check('/Send', { metadata })).toEqual([]);
-    expect(check('/Sendd', { metadata })).toMatchObject([{ code: 'unknown-set' }]);
+  test('functions and actions of the service', () => {
+    expect(found('WhoAmI()?$select=x')).toEqual([]);
+    expect(found('/Send')).toEqual([]);
+    expect(found('/Sendd')).toEqual([
+      ['unknown-set', '/«Sendd»', 'The service has no set "Sendd". Did you mean "Send"?'],
+    ]);
+    expect(found('/xyz')).toEqual([['unknown-set', '/«xyz»', 'The service has no set "xyz".']]);
   });
+
+  test.each([
+    ['/cs/N.d?$select=qty', []],
+    ['/cs/A.x?$select=nothing', []],
+    ['/$crossjoin(cs)?$top=1', []],
+    ['$filter=$it/name eq null and $root/cs(1)/nme eq null and @p eq name&@p=nme', []],
+    ['$filter=lines/any(l:l/qty eq 1 and l/one/lines/any(m:m/qty eq l/qty))', []],
+    ['$filter=lines/any(l:l/$count eq 1) and lines/$count eq 1 and one/$ref eq null', []],
+    ["$filter=tags/any(t:t eq 'x')", []],
+    ['$expand=lines($expand=lines($select=qty)),one($levels=2)', []],
+    [
+      '$select=nme',
+      [['unknown-field', '$select=«nme»', '"c" has no field "nme". Did you mean "name"?']],
+    ],
+    [
+      '$filter=lines/any(l:l/xx eq 1)',
+      [['unknown-field', '$filter=lines/any(l:l/«xx» eq 1)', '"d" has no field "xx".']],
+    ],
+    [
+      '$filter=lines/name eq null',
+      [
+        [
+          'needs-any',
+          '$filter=«lines»/name eq null',
+          '"lines" holds many entries. Ask them with any or all: lines/any(x:x/...).',
+        ],
+      ],
+    ],
+    [
+      '$filter=one/any(l:l/name eq null)',
+      [
+        [
+          'not-a-collection',
+          '$filter=«one»/any(l:l/name eq null)',
+          '"one" holds one value. any and all need a collection.',
+        ],
+      ],
+    ],
+    [
+      '$expand=tags',
+      [
+        [
+          'not-a-relation',
+          '$expand=«tags»',
+          '"tags" is a field, not a relation. Put it into $select.',
+        ],
+      ],
+    ],
+    [
+      '/cs/lins?$top=1',
+      [['unknown-field', '/cs/«lins»?$top=1', '"c" has no field "lins". Did you mean "lines"?']],
+    ],
+  ])('%s', (query, expected) => {
+    expect(found(query)).toEqual(expected);
+  });
+
+  test('what a field is compared with', () => {
+    const all = readMetadata(
+      `<Edmx><DataServices><Schema Namespace="N"><EntityType Name="c">${[
+        ['s', 'String'],
+        ['b', 'Boolean'],
+        ['d', 'Date'],
+        ['t', 'DateTimeOffset'],
+        ['g', 'Guid'],
+        ['n', 'Decimal'],
+        ['x', 'Duration'],
+      ]
+        .map(([name, type]) => `<Property Name="${name}" Type="Edm.${type}"/>`)
+        .join(
+          '',
+        )}</EntityType><EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/></EntityContainer></Schema></DataServices></Edmx>`,
+    );
+    const words = (filter: string) =>
+      check(`$filter=${filter}`, { metadata: all, from: 'cs' }).map(({ message }) => message);
+    expect(words('s eq 1')).toEqual([
+      '"s" is Edm.String. Compare it with a text in single quotes.',
+    ]);
+    expect(words("b eq 'x'")).toEqual(['"b" is Edm.Boolean. Compare it with true or false.']);
+    expect(words('d eq 1')).toEqual([
+      '"d" is Edm.Date. Compare it with a date such as 2026-01-31, without quotes.',
+    ]);
+    expect(words('t eq 1')).toEqual([
+      '"t" is Edm.DateTimeOffset. Compare it with a date and time such as 2026-01-31T10:00:00Z, without quotes.',
+    ]);
+    expect(words("g ne 'x'")).toEqual(['"g" is Edm.Guid. Compare it with a GUID without quotes.']);
+    expect(words("n in (1,'2')")).toEqual([
+      '"n" is Edm.Decimal. Compare it with a number without quotes.',
+    ]);
+    expect(
+      words("x eq 'P1D' and d eq 2026-01-01T00:00:00Z and s eq null and n add 'x' eq 1"),
+    ).toEqual([]);
+  });
+});
+
+describe('many names', () => {
+  const metadata = readMetadata(
+    `<Edmx><DataServices><Schema Namespace="N"><EntityType Name="c">${Array.from({ length: 20_000 }, (_, i) => `<Property Name="property${i}" Type="Edm.String"/>`).join('')}</EntityType><EntityContainer Name="C"><EntitySet Name="cs" EntityType="N.c"/></EntityContainer></Schema></DataServices></Edmx>`,
+  );
 
   test('thousands of unknown names in a big description are answered at once', () => {
     const names = Array.from({ length: 4000 }, (_, i) => `propertx${i}`);
