@@ -24,3 +24,14 @@ textarea {
     0.95rem / 1.5 ui-monospace,
     monospace;
 }
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
