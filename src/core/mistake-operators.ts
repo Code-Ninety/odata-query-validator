@@ -1,4 +1,4 @@
-import { atStop, type Context, error, type Family, findBare, span } from './context.ts';
+import { atStop, type Context, error, type Family, findBare, inPath, span } from './context.ts';
 import { nearest } from './suggest.ts';
 import { quoted } from './words.ts';
 
@@ -32,6 +32,7 @@ function spaced({ bare, valueFrom }: Context, [start, end]: [number, number], wo
 }
 
 export const symbolOperator: Family = (context) => {
+  if (inPath(context)) return undefined;
   const found =
     findBare(context, SYMBOL, ({ index, 0: symbol }) => {
       return index <= context.next && index + symbol.length > context.next;

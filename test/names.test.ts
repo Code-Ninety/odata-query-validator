@@ -194,6 +194,40 @@ describe('names that are no sets', () => {
 
   test.each([
     ['/cs/N.d?$select=qty', []],
+    ["/cs('a%2Fone')/lines?$select=qty", []],
+    ["/cs(name='one',x=1)/one?$select=name", []],
+    ['/cs/lines/one?$select=name', []],
+    ['/$batch', []],
+    ['$filter=@a eq 1&@nme=1&@a=nme', []],
+    ['https://h/x/css', []],
+    [
+      '$filter=$it/nme eq null',
+      [
+        [
+          'unknown-field',
+          '$filter=$it/«nme» eq null',
+          '"c" has no field "nme". Did you mean "name"?',
+        ],
+      ],
+    ],
+    [
+      '/cs/lines?$select=xx',
+      [['unknown-field', '/cs/lines?$select=«xx»', '"d" has no field "xx".']],
+    ],
+    [
+      '$filter=lines/any(l:l/qty eq 1) or lines eq 1 or tags/any() or qty eq 1',
+      [
+        [
+          'unknown-field',
+          '$filter=lines/any(l:l/qty eq 1) or lines eq 1 or tags/any() or «qty» eq 1',
+          '"c" has no field "qty".',
+        ],
+      ],
+    ],
+    [
+      '$filter=N.d/xx eq 1 and name eq null',
+      [['unknown-field', '$filter=N.d/«xx» eq 1 and name eq null', '"d" has no field "xx".']],
+    ],
     ['/cs/A.x?$select=nothing', []],
     ['/$crossjoin(cs)?$top=1', []],
     ['$filter=$it/name eq null and $root/cs(1)/nme eq null and @p eq name&@p=nme', []],
@@ -245,6 +279,12 @@ describe('names that are no sets', () => {
     ],
   ])('%s', (query, expected) => {
     expect(found(query)).toEqual(expected);
+  });
+
+  test('an address of another service is not judged, and says so', () => {
+    expect(found('https://h/x/css?$select=nme').map(([code]) => code)).toEqual([
+      'names-not-checked',
+    ]);
   });
 
   test('what a field is compared with', () => {

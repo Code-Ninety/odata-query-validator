@@ -211,3 +211,18 @@ test('a type is as open as its base type, and circles end', () => {
   expect(types.get('N.p')).toMatchObject({ open: false });
   expect(types.get('N.z')?.members.size).toBe(0);
 });
+
+test('XML is read as it may be written', () => {
+  const inside = ` <Schema Namespace = "a&amp;&lt;&gt;&quot;&apos;&#x10FFFF;"  ><EntityType Name='t' ></EntityType >
+    </Schema>`;
+  const { types } = readMetadata(`\uFEFF<Edmx\n>${inside}</Edmx>`);
+  expect([...types.keys()]).toEqual([`a&<>"'\u{10ffff}.t`]);
+});
+
+test.each([
+  ['<Edmx>\n  <a b="x&no;"/></Edmx>', 'line 2, column 10: &no;'],
+  ['<Edmx>&#x110000;</Edmx>', 'line 1, column 7: &#x110000;'],
+  [`<${'a'.repeat(50)}>`, `begins with <${'a'.repeat(40)}>.`],
+])('%s: %s', (xml, words) => {
+  expect(() => readMetadata(xml)).toThrow(words);
+});

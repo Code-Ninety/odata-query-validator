@@ -87,6 +87,11 @@ export function helps({ piece, query, from, to, cursor }: Context, fix: Fix): bo
   return (evened.places[match.at] ?? 0) - grown > cursor - from;
 }
 
+/** Whether the piece is a path: there `=` belongs to a key, and `/` parts it. */
+export function inPath({ piece: { rule } }: Context): boolean {
+  return rule === 'resourcePath' || rule === 'odataUri';
+}
+
 /** Whether what stands before `place` can stand on its own. */
 export function readsUpTo({ piece, query, from }: Context, place: number): boolean {
   const { text } = evenedPart(query, piece.rule, { from, to: place }, isStrict());

@@ -55,6 +55,8 @@ export const right: readonly string[] = [
   "https://example.sap.com/sap/opu/odata4/sap/api/srvd_a2x/sap/salesorder/0001/SalesOrder('1')/_Item?$select=Material",
   '/round(a=1,b=2)',
   '$metadata',
+  '/$metadata',
+  '/$batch',
   'https://example.com/odata/$metadata',
   'Customers/$count?$filter=a eq 1',
 ];
