@@ -20,6 +20,7 @@ process.exitCode = await run(process.argv.slice(2), {
   version,
   read: (path, maxBytes) =>
     readText(path === '-' ? process.stdin : createReadStream(path), maxBytes),
+  page: () => readFileSync(new URL('../dist-page/index.html', import.meta.url), 'utf8'),
   out: (text) => process.stdout.write(text),
   err: (text) => process.stderr.write(text),
   serve: () => {

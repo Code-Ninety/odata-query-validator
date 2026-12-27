@@ -18,6 +18,7 @@ async function command(...args: string[]) {
       if (text === undefined) throw new Error(`No such file: ${path}`);
       return text;
     },
+    page: () => '<!doctype html>the page\n',
     out: (text) => {
       out += text;
     },
@@ -111,6 +112,18 @@ describe('command', () => {
     const [query = '', caret = ''] = out.split('\n');
     expect(query.length).toBeLessThanOrEqual(120);
     expect(query[caret.indexOf('^')]).toBe('>');
+  });
+
+  test('--page writes the browser page, and nothing beside it', async () => {
+    const page = { code: 0, out: '<!doctype html>the page\n', err: '', served: false };
+    expect(await command('--page')).toEqual(page);
+    for (const args of [
+      ['--page', 'a eq 1'],
+      ['--json', '--page'],
+    ]) {
+      const { code, out, err } = await command(...args);
+      expect([code, out, err]).toEqual([2, '', '--page stands alone.\n']);
+    }
   });
 
   test('starts the MCP server', async () => {

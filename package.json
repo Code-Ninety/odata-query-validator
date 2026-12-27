@@ -1,13 +1,14 @@
 {
   "name": "odata-query-validator",
   "version": "0.1.0",
-  "description": "Checks OData queries for Business Central, Dataverse and SAP: shows the wrong character and says what to change.",
+  "description": "Checks an OData query for Business Central, Dataverse or SAP and says what to change",
   "license": "MIT",
   "author": "Code Ninety <engineering@codeninety.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Code-Ninety/odata-query-validator.git"
   },
+  "homepage": "https://codeninety.com/services/microsoft-dynamics-365-partner",
   "bugs": "https://github.com/Code-Ninety/odata-query-validator/issues",
   "type": "module",
   "sideEffects": false,
@@ -24,6 +25,7 @@
   },
   "files": [
     "dist",
+    "dist-page",
     "CHANGELOG.md",
     "LICENSE-OASIS.txt"
   ],
@@ -63,5 +65,16 @@
   "overrides": {
     "minimatch": "11.0.27",
     "qs": "6.17.2"
-  }
+  },
+  "keywords": [
+    "odata",
+    "odata-query",
+    "odata-validator",
+    "odata-filter",
+    "business-central",
+    "dataverse",
+    "power-automate",
+    "dynamics-365",
+    "sap"
+  ]
 }
